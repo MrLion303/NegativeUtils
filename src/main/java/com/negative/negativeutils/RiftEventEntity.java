@@ -24,7 +24,7 @@ public final class RiftEventEntity extends PathfinderMob {
         setNoAi(true);
         setNoGravity(true);
         setPersistenceRequired();
-        setNoPhysics(true);
+        noPhysics = true;
 
         if (level instanceof ServerLevel serverLevel) {
             expiresAt = serverLevel.getGameTime() + LIFETIME_TICKS;
@@ -46,7 +46,7 @@ public final class RiftEventEntity extends PathfinderMob {
     public void tick() {
         super.tick();
         setNoGravity(true);
-        setNoPhysics(true);
+        noPhysics = true;
         setDeltaMovement(Vec3.ZERO);
 
         if (!level().isClientSide && level() instanceof ServerLevel serverLevel) {
