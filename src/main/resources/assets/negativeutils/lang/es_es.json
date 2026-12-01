@@ -8,5 +8,6 @@
   "itemGroup.negativeutils": "NegativeUtils",
   "entity.negativeutils.rift": "Rift",
   "item.negativeutils.rift_spawn_egg": "Huevo generador de Rift",
-  "block.negativeutils.comunicador": "Comunicador"
+  "block.negativeutils.comunicador": "Comunicador",
+  "entity.negativeutils.rift_event": "rift_event"
 }

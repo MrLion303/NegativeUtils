@@ -9,12 +9,12 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
 
-public final class RiftRenderer extends MobRenderer<RiftEntity, RiftModel> {
+public final class RiftRenderer extends MobRenderer<RiftEntity, RiftModel<RiftEntity>> {
     private static final ResourceLocation TEXTURE =
             new ResourceLocation(NegativeUtilsMod.MOD_ID, "textures/entity/rift.png");
 
     public RiftRenderer(EntityRendererProvider.Context context) {
-        super(context, new RiftModel(context.bakeLayer(RiftModel.LAYER_LOCATION)), 0.0F);
+        super(context, new RiftModel<>(context.bakeLayer(RiftModel.LAYER_LOCATION)), 0.0F);
     }
 
     @Override

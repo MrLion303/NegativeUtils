@@ -1,7 +1,7 @@
 package com.negative.negativeutils.client.model;
 
 import com.negative.negativeutils.NegativeUtilsMod;
-import com.negative.negativeutils.RiftEntity;
+import net.minecraft.world.entity.Entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.EntityModel;
@@ -16,7 +16,7 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
-public final class RiftModel extends EntityModel<RiftEntity> {
+public final class RiftModel<T extends Entity> extends EntityModel<T> {
     public static final ModelLayerLocation LAYER_LOCATION =
             new ModelLayerLocation(new ResourceLocation(NegativeUtilsMod.MOD_ID, "rift"), "main");
 
@@ -97,7 +97,7 @@ public final class RiftModel extends EntityModel<RiftEntity> {
     }
 
     @Override
-    public void setupAnim(RiftEntity entity, float limbSwing, float limbSwingAmount,
+    public void setupAnim(T entity, float limbSwing, float limbSwingAmount,
                           float ageInTicks, float netHeadYaw, float headPitch) {
         // Bucle idle de 2 segundos extraído de los keyframes del .bbmodel.
         float progress = 0.5F - 0.5F * Mth.cos(ageInTicks * ((float) Math.PI / 20.0F));

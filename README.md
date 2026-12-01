@@ -82,6 +82,16 @@ También está disponible el huevo generador de Rift en la pestaña creativa de 
 - En el punto de salida aparece un segundo Rift visual, acostado y orientado hacia el suelo.
 - El Rift de salida solo es decorativo y no teletransporta jugadores.
 - Cada Rift funcional conserva un único Rift visual de salida, compartido entre los jugadores que utilicen ese portal.
+- La variante decorativa **rift_event** utiliza el mismo modelo gigante acostado que el Rift de salida, pero es una entidad independiente y no tiene hitbox funcional, teletransporte ni efectos.
+- Cada entidad `rift_event` desaparece automáticamente después de 3 minutos desde que aparece. Su temporizador se conserva al guardar y volver a cargar el mundo.
+
+Puedes invocarla con el comando vanilla `/summon`:
+
+```mcfunction
+/summon negativeutils:rift_event ~ ~ ~
+```
+
+El ID de la entidad es `negativeutils:rift_event` y su nombre visible es `rift_event`. No tiene huevo generador; se crea mediante comandos.
 
 La entidad no utiliza GeckoLib ni bibliotecas externas.
 

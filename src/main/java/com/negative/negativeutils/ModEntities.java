@@ -23,11 +23,21 @@ public final class ModEntities {
                     .build("rift")
     );
 
+    public static final RegistryObject<EntityType<RiftEventEntity>> RIFT_EVENT = ENTITY_TYPES.register(
+            "rift_event",
+            () -> EntityType.Builder.<RiftEventEntity>of(RiftEventEntity::new, MobCategory.MISC)
+                    .sized(1.35F, 1.95F)
+                    .clientTrackingRange(16)
+                    .updateInterval(1)
+                    .build("rift_event")
+    );
+
     private ModEntities() {
     }
 
     @SubscribeEvent
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(RIFT.get(), RiftEntity.createAttributes().build());
+        event.put(RIFT_EVENT.get(), RiftEventEntity.createAttributes().build());
     }
 }
