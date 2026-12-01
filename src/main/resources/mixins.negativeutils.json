@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "com.negative.negativeutils.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "mixins.negativeutils.refmap.json",
+  "client": [
+    "client.PackSelectionModelMixin",
+    "client.PackSelectionEntryBaseMixin",
+    "client.PackSelectionSelectedEntryMixin",
+    "client.TransferablePackEntryMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

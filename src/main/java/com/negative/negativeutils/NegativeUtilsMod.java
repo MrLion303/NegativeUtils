@@ -10,6 +10,8 @@ public final class NegativeUtilsMod {
     public static final String MOD_ID = "negativeutils";
 
     public NegativeUtilsMod(FMLJavaModLoadingContext context) {
+        LockedPackConfig.initialize();
+
         var modEventBus = context.getModEventBus();
 
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, Config.SPEC);

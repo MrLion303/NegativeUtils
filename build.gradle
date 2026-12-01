@@ -1,9 +1,20 @@
+buildscript {
+    repositories {
+        maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
+    }
+    dependencies {
+        classpath 'org.spongepowered:mixingradle:0.7-SNAPSHOT'
+    }
+}
+
 plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
 }
+
+apply plugin: 'org.spongepowered.mixin'
 
 version = mod_version
 group = mod_group_id
@@ -51,6 +62,11 @@ minecraft {
     }
 }
 
+mixin {
+    add sourceSets.main, "mixins.negativeutils.refmap.json"
+    config "mixins.negativeutils.json"
+}
+
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 repositories {
@@ -58,10 +74,18 @@ repositories {
         name = 'SimpleVoiceChat'
         url = 'https://maven.maxhenkel.de/repository/public'
     }
+    maven {
+        name = 'SpongePowered'
+        url = 'https://repo.spongepowered.org/repository/maven-public/'
+    }
 }
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+
+    // Mixin solo se usa en el cliente para bloquear los paquetes desde la interfaz.
+    compileOnly 'org.spongepowered:mixin:0.8.5'
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 
     // API solo para compilar. Simple Voice Chat sigue siendo opcional en tiempo de ejecución.
     compileOnly "de.maxhenkel.voicechat:voicechat-api:2.6.24"
