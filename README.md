@@ -294,6 +294,26 @@ También puedes indicar jugadores con un selector:
 
 Los comandos requieren permisos de operador.
 
+### Campo de fuerza EventOnPC
+
+Permite asignar a uno o varios jugadores un pequeño campo de fuerza invisible de 2 bloques de radio horizontal.
+
+Comandos:
+
+```text
+/negativeutils eventonpc <jugadores>
+/negativeutils eventonpc lista
+/negativeutils eventonpc quitar <jugadores>
+```
+
+- **Añadir:** incorpora los jugadores seleccionados a la lista protegida. Puedes indicar un nombre de jugador o utilizar selectores como `@a`.
+- **Lista:** muestra todos los jugadores protegidos e indica si están conectados.
+- **Quitar:** retira a los jugadores seleccionados de la lista.
+- Los jugadores de la lista no se empujan entre sí, incluso cuando sus campos se superponen.
+- Los demás jugadores reciben un empuje horizontal suave al entrar en el radio de 2 bloques. El campo también elimina la velocidad que los llevaría directamente hacia el jugador protegido, para impedir que atraviesen el límite caminando o corriendo.
+- La lista se guarda por UUID en los datos del mundo y se conserva al reiniciar el servidor. Los jugadores desconectados siguen apareciendo en la lista, pero el campo solo actúa cuando están conectados.
+- Los comandos requieren permisos de operador.
+
 ### Control del minimapa de Xaero
 
 Permite ocultar o volver a mostrar el minimapa en pantalla de **Xaero's Minimap** mediante comandos. Requiere permisos de operador.
