@@ -8,10 +8,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class TimeDelayBlockEntity extends BlockEntity {
-    private static final int DEFAULT_DELAY_SECONDS = 20;
+    private static final int DEFAULT_DELAY_TICKS = 20 * 20;
+    private static final int MAX_DELAY_TICKS = 24 * 60 * 60 * 20;
     private static final int OUTPUT_PULSE_TICKS = 2;
 
-    private int delaySeconds = DEFAULT_DELAY_SECONDS;
+    private int delayTicks = DEFAULT_DELAY_TICKS;
     private int remainingTicks;
     private int outputTicks;
     private boolean inputWasPowered;
@@ -39,7 +40,7 @@ public class TimeDelayBlockEntity extends BlockEntity {
 
             if (blockEntity.remainingTicks <= 0
                     && blockEntity.outputTicks <= 0) {
-                blockEntity.remainingTicks = blockEntity.delaySeconds * 20;
+                blockEntity.remainingTicks = blockEntity.delayTicks;
                 blockEntity.setChanged();
             }
         }
@@ -69,12 +70,12 @@ public class TimeDelayBlockEntity extends BlockEntity {
         return outputTicks > 0;
     }
 
-    public int getDelaySeconds() {
-        return delaySeconds;
+    public int getDelayTicks() {
+        return delayTicks;
     }
 
-    public void setDelaySeconds(int seconds) {
-        delaySeconds = Math.max(1, Math.min(86400, seconds));
+    public void setDelayTicks(int ticks) {
+        delayTicks = Math.max(1, Math.min(MAX_DELAY_TICKS, ticks));
         setChanged();
 
         if (level != null) {
@@ -86,7 +87,7 @@ public class TimeDelayBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
-        tag.putInt("DelaySeconds", delaySeconds);
+        tag.putInt("DelayTicks", delayTicks);
         tag.putInt("RemainingTicks", remainingTicks);
         tag.putInt("OutputTicks", outputTicks);
         tag.putBoolean("InputWasPowered", inputWasPowered);
@@ -95,7 +96,13 @@ public class TimeDelayBlockEntity extends BlockEntity {
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
-        delaySeconds = Math.max(1, tag.getInt("DelaySeconds"));
+        // Conserva la configuración de mundos guardados con versiones anteriores.
+        if (tag.contains("DelayTicks")) {
+            delayTicks = Math.max(1, Math.min(MAX_DELAY_TICKS, tag.getInt("DelayTicks")));
+        } else {
+            int legacySeconds = tag.contains("DelaySeconds") ? tag.getInt("DelaySeconds") : 20;
+            delayTicks = Math.max(1, Math.min(MAX_DELAY_TICKS, legacySeconds * 20));
+        }
         remainingTicks = Math.max(0, tag.getInt("RemainingTicks"));
         outputTicks = Math.max(0, tag.getInt("OutputTicks"));
         inputWasPowered = tag.getBoolean("InputWasPowered");
