@@ -294,6 +294,30 @@ También puedes indicar jugadores con un selector:
 
 Los comandos requieren permisos de operador.
 
+### Control del minimapa de Xaero
+
+Permite ocultar o volver a mostrar el minimapa en pantalla de **Xaero's Minimap** mediante comandos. Requiere permisos de operador.
+
+```text
+/negativeutils minimap disable
+/negativeutils minimap enable
+```
+
+También puedes indicar uno o varios jugadores:
+
+```text
+/negativeutils minimap disable <jugadores>
+/negativeutils minimap enable <jugadores>
+```
+
+- **disable:** oculta el minimapa.
+- **enable:** vuelve a mostrarlo.
+- Si Xaero registra el efecto `xaerominimap:no_minimap` en el servidor, NegativeUtils lo utiliza y lo retira al habilitar el mapa.
+- Si el efecto no está disponible en el servidor, NegativeUtils recurre a los códigos de control que Xaero reconoce en mensajes del servidor. En ese modo, `enable` envía el restablecimiento general de indicadores de mensajes de Xaero, por lo que también puede restablecer otras restricciones aplicadas mediante esos códigos.
+- No se añade una dependencia obligatoria de Xaero: los demás sistemas de NegativeUtils siguen funcionando si el minimapa no está instalado.
+
+La compatibilidad se ha orientado a **Xaero's Minimap 1.26.5.0 para Minecraft 1.20.1**.
+
 ### Emotes de Discord
 
 NegativeUtils incluye un sistema para utilizar emotes de Discord dentro del chat de Minecraft.
