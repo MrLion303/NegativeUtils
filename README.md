@@ -232,7 +232,7 @@ Configuración:
 
 Cuando recibe una activación, espera el tiempo configurado y genera el pulso de salida.
 
-El rango permite establecer desde 1 segundo hasta 24 horas.
+El rango permite establecer desde **0.05 segundos hasta 24 horas**. Admite valores decimales, por ejemplo `10.5` segundos. La precisión es de un tick de Minecraft (0.05 segundos); si se introduce un valor que no coincide exactamente con un tick, se redondea al tick más cercano. También se aceptan coma o punto como separador decimal.
 
 ### Bloque de secuencias
 
