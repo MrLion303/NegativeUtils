@@ -96,7 +96,7 @@ public final class TimeDelayNetwork {
                 FriendlyByteBuf buffer
         ) {
             buffer.writeBlockPos(packet.pos);
-            buffer.writeVarInt(packet.seconds);
+            buffer.writeVarInt(packet.ticks);
         }
 
         private static SetDelayPacket decode(FriendlyByteBuf buffer) {
@@ -121,7 +121,7 @@ public final class TimeDelayNetwork {
 
                 if (player.serverLevel().getBlockEntity(packet.pos)
                         instanceof TimeDelayBlockEntity timer) {
-                    timer.setDelaySeconds(packet.seconds);
+                    timer.setDelayTicks(packet.ticks);
                     player.displayClientMessage(
                             net.minecraft.network.chat.Component.literal(
                                     "Demora configurada: "
@@ -178,7 +178,7 @@ public final class TimeDelayNetwork {
                         instanceof TimeDelayBlockEntity timer) {
                     CHANNEL.send(
                             PacketDistributor.PLAYER.with(() -> player),
-                            new OpenEditorPacket(packet.pos, timer.getDelaySeconds())
+                            new OpenEditorPacket(packet.pos, timer.getDelayTicks())
                     );
                 }
             });
@@ -200,7 +200,7 @@ public final class TimeDelayNetwork {
                 FriendlyByteBuf buffer
         ) {
             buffer.writeBlockPos(packet.pos);
-            buffer.writeVarInt(packet.seconds);
+            buffer.writeVarInt(packet.ticks);
         }
 
         private static OpenEditorPacket decode(FriendlyByteBuf buffer) {
