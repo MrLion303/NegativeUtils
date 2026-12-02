@@ -19,10 +19,7 @@ public final class TimeDelayNetwork {
 
     private static final SimpleChannel CHANNEL =
             NetworkRegistry.newSimpleChannel(
-                    ResourceLocation.fromNamespaceAndPath(
-                            "negativeutils",
-                            "time_delay"
-                    ),
+                    ResourceLocation.fromNamespaceAndPath("negativeutils", "time_delay"),
                     () -> PROTOCOL_VERSION,
                     PROTOCOL_VERSION::equals,
                     PROTOCOL_VERSION::equals
@@ -64,8 +61,8 @@ public final class TimeDelayNetwork {
         );
     }
 
-    public static void setDelay(BlockPos pos, int seconds) {
-        CHANNEL.sendToServer(new SetDelayPacket(pos, seconds));
+    public static void setDelay(BlockPos pos, int ticks) {
+        CHANNEL.sendToServer(new SetDelayPacket(pos, ticks));
     }
 
     public static void requestEditor(BlockPos pos) {
@@ -82,28 +79,29 @@ public final class TimeDelayNetwork {
                 ) <= 64.0;
     }
 
+    private static String formatSeconds(int ticks) {
+        return java.math.BigDecimal.valueOf(ticks)
+                .divide(java.math.BigDecimal.valueOf(20))
+                .stripTrailingZeros()
+                .toPlainString();
+    }
+
     private static class SetDelayPacket {
         private final BlockPos pos;
-        private final int seconds;
+        private final int ticks;
 
-        private SetDelayPacket(BlockPos pos, int seconds) {
+        private SetDelayPacket(BlockPos pos, int ticks) {
             this.pos = pos;
-            this.seconds = seconds;
+            this.ticks = ticks;
         }
 
-        private static void encode(
-                SetDelayPacket packet,
-                FriendlyByteBuf buffer
-        ) {
+        private static void encode(SetDelayPacket packet, FriendlyByteBuf buffer) {
             buffer.writeBlockPos(packet.pos);
             buffer.writeVarInt(packet.ticks);
         }
 
         private static SetDelayPacket decode(FriendlyByteBuf buffer) {
-            return new SetDelayPacket(
-                    buffer.readBlockPos(),
-                    buffer.readVarInt()
-            );
+            return new SetDelayPacket(buffer.readBlockPos(), buffer.readVarInt());
         }
 
         private static void handle(
@@ -111,10 +109,8 @@ public final class TimeDelayNetwork {
                 Supplier<NetworkEvent.Context> contextSupplier
         ) {
             NetworkEvent.Context context = contextSupplier.get();
-
             context.enqueueWork(() -> {
                 ServerPlayer player = context.getSender();
-
                 if (player == null || !canAccess(player, packet.pos)) {
                     return;
                 }
@@ -125,14 +121,13 @@ public final class TimeDelayNetwork {
                     player.displayClientMessage(
                             net.minecraft.network.chat.Component.literal(
                                     "Demora configurada: "
-                                            + timer.getDelaySeconds()
+                                            + formatSeconds(timer.getDelayTicks())
                                             + " segundos."
                             ),
                             true
                     );
                 }
             });
-
             context.setPacketHandled(true);
         }
     }
@@ -144,10 +139,7 @@ public final class TimeDelayNetwork {
             this.pos = pos;
         }
 
-        private static void encode(
-                RequestEditorPacket packet,
-                FriendlyByteBuf buffer
-        ) {
+        private static void encode(RequestEditorPacket packet, FriendlyByteBuf buffer) {
             buffer.writeBlockPos(packet.pos);
         }
 
@@ -188,26 +180,20 @@ public final class TimeDelayNetwork {
 
     private static class OpenEditorPacket {
         private final BlockPos pos;
-        private final int seconds;
+        private final int ticks;
 
-        private OpenEditorPacket(BlockPos pos, int seconds) {
+        private OpenEditorPacket(BlockPos pos, int ticks) {
             this.pos = pos;
-            this.seconds = seconds;
+            this.ticks = ticks;
         }
 
-        private static void encode(
-                OpenEditorPacket packet,
-                FriendlyByteBuf buffer
-        ) {
+        private static void encode(OpenEditorPacket packet, FriendlyByteBuf buffer) {
             buffer.writeBlockPos(packet.pos);
             buffer.writeVarInt(packet.ticks);
         }
 
         private static OpenEditorPacket decode(FriendlyByteBuf buffer) {
-            return new OpenEditorPacket(
-                    buffer.readBlockPos(),
-                    buffer.readVarInt()
-            );
+            return new OpenEditorPacket(buffer.readBlockPos(), buffer.readVarInt());
         }
 
         private static void handle(
@@ -219,10 +205,7 @@ public final class TimeDelayNetwork {
                     DistExecutor.unsafeRunWhenOn(
                             Dist.CLIENT,
                             () -> () -> NegativeUtilsClientPacketHandler
-                                    .openTimeDelayEditor(
-                                            packet.pos,
-                                            packet.seconds
-                                    )
+                                    .openTimeDelayEditor(packet.pos, packet.ticks)
                     )
             );
             context.setPacketHandled(true);
