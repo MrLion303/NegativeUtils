@@ -348,10 +348,29 @@ Esto permite que:
 
 El mod está diseñado para funcionar como mod de **cliente y servidor** en servidores Forge.
 
+### Portales decorativos
+
+NegativeUtils incorpora cuatro bloques visuales independientes:
+
+- **Gateway decorativo** (`negativeutils:end_gateway_decorativo`): reproduce el efecto estelar del End Gateway, sin teletransportar entidades, sin rayo morado y sin colisión. Se coloca con `/setblock ~ ~ ~ negativeutils:end_gateway_decorativo`.
+- **Portal del Tiempo** (`negativeutils:portal_tiempo`): portal animado verde.
+- **Portal del Alma** (`negativeutils:portal_alma`): portal animado amarillo.
+- **Portal del Espacio** (`negativeutils:portal_espacio`): portal animado azul.
+
+Los tres portales de colores tienen su propia textura animada, orientación y modelo. No requieren marco, no producen sonidos ni partículas vanilla, no son sólidos y no teletransportan a otras dimensiones. Están disponibles en la pestaña creativa de NegativeUtils.
+
+Para obtenerlos:
+
+```mcfunction
+/give @p negativeutils:portal_tiempo
+/give @p negativeutils:portal_alma
+/give @p negativeutils:portal_espacio
+```
+
 ## Compatibilidad
 
 - **Minecraft:** 1.20.1
-- **Forge:** 47.4.23
+- **Forge:** 47.4.20
 - **Java:** 17
 
 ## Desarrollo
@@ -360,4 +379,4 @@ NegativeUtils forma parte de los proyectos de **Negative Studios**.
 
 La versión actual está en desarrollo y las funciones pueden seguir ampliándose o modificándose.
 
-**Versión:** 1.0.3
+**Versión:** 1.0.4

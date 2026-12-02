@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "negativeutils:block/portal_alma_ns"
+    },
+    "axis=z": {
+      "model": "negativeutils:block/portal_alma_ew"
+    }
+  }
+}
