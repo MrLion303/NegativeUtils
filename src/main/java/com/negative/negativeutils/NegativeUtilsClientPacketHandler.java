@@ -11,8 +11,8 @@ final class NegativeUtilsClientPacketHandler {
     private NegativeUtilsClientPacketHandler() {
     }
 
-    static void openTimeDelayEditor(BlockPos pos, int seconds) {
-        Minecraft.getInstance().setScreen(new TimeDelayScreen(pos, seconds));
+    static void openTimeDelayEditor(BlockPos pos, int delayTicks) {
+        Minecraft.getInstance().setScreen(new TimeDelayScreen(pos, delayTicks));
     }
 
     static void openCommandSequenceEditor(BlockPos pos, String commands) {
