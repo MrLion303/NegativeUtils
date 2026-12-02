@@ -80,13 +80,13 @@ public class TimeDelayScreen extends Screen {
                 throw new NumberFormatException("Tiempo no finito");
             }
 
-            long requestedTicks = Math.round(seconds * 20.0);
-            if (requestedTicks < MIN_DELAY_TICKS || requestedTicks > MAX_DELAY_TICKS) {
+            if (seconds < 0.05 || seconds > 86400.0) {
                 setStatus("Elige entre 0.05 y 86400 segundos.", 0xFF5555);
                 return;
             }
 
-            int ticks = (int) requestedTicks;
+            long requestedTicks = Math.round(seconds * 20.0);
+            int ticks = (int) Math.max(MIN_DELAY_TICKS, Math.min(MAX_DELAY_TICKS, requestedTicks));
             TimeDelayNetwork.setDelay(blockPos, ticks);
             setStatus("Se envió la demora al servidor.", 0x55FF55);
         } catch (NumberFormatException exception) {
