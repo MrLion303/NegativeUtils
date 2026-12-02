@@ -8,17 +8,20 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 
 public class TimeDelayScreen extends Screen {
+    private static final int MIN_DELAY_TICKS = 1;
+    private static final int MAX_DELAY_TICKS = 24 * 60 * 60 * 20;
+
     private final BlockPos blockPos;
-    private final int currentDelaySeconds;
+    private final int currentDelayTicks;
 
     private EditBox secondsInput;
     private Component status = Component.empty();
     private int statusColor = 0xFFFFFF;
 
-    public TimeDelayScreen(BlockPos blockPos, int currentDelaySeconds) {
+    public TimeDelayScreen(BlockPos blockPos, int currentDelayTicks) {
         super(Component.literal("Configurar bloque de tiempo"));
         this.blockPos = blockPos;
-        this.currentDelaySeconds = currentDelaySeconds;
+        this.currentDelayTicks = currentDelayTicks;
     }
 
     @Override
@@ -32,11 +35,11 @@ public class TimeDelayScreen extends Screen {
                 Component.literal("Segundos")
         );
 
-        secondsInput.setMaxLength(5);
+        secondsInput.setMaxLength(12);
         NegativeUtilsGuiStyle.styleField(secondsInput);
-        secondsInput.setValue(Integer.toString(currentDelaySeconds));
+        secondsInput.setValue(formatSeconds(currentDelayTicks));
         secondsInput.setFilter(text ->
-                text.isEmpty() || text.chars().allMatch(Character::isDigit)
+                text.isEmpty() || text.matches("\\d*(?:[.,]\\d*)?")
         );
 
         this.addRenderableWidget(secondsInput);
@@ -62,16 +65,29 @@ public class TimeDelayScreen extends Screen {
         this.setInitialFocus(secondsInput);
     }
 
+    private static String formatSeconds(int ticks) {
+        return java.math.BigDecimal.valueOf(ticks)
+                .divide(java.math.BigDecimal.valueOf(20))
+                .stripTrailingZeros()
+                .toPlainString();
+    }
+
     private void saveDelay() {
         try {
-            int seconds = Integer.parseInt(secondsInput.getValue());
+            String value = secondsInput.getValue().trim().replace(',', '.');
+            double seconds = Double.parseDouble(value);
+            if (!Double.isFinite(seconds)) {
+                throw new NumberFormatException("Tiempo no finito");
+            }
 
-            if (seconds < 1 || seconds > 86400) {
-                setStatus("Elige entre 1 y 86400 segundos.", 0xFF5555);
+            long requestedTicks = Math.round(seconds * 20.0);
+            if (requestedTicks < MIN_DELAY_TICKS || requestedTicks > MAX_DELAY_TICKS) {
+                setStatus("Elige entre 0.05 y 86400 segundos.", 0xFF5555);
                 return;
             }
 
-            TimeDelayNetwork.setDelay(blockPos, seconds);
+            int ticks = (int) requestedTicks;
+            TimeDelayNetwork.setDelay(blockPos, ticks);
             setStatus("Se envió la demora al servidor.", 0x55FF55);
         } catch (NumberFormatException exception) {
             setStatus("Escribe una cantidad válida de segundos.", 0xFF5555);
@@ -104,7 +120,7 @@ public class TimeDelayScreen extends Screen {
 
         graphics.drawCenteredString(
                 this.font,
-                "Demora en segundos (1-86400)",
+                "Demora en segundos (0.05-86400)",
                 this.width / 2,
                 this.height / 2 - 40,
                 0xAAAAAA
