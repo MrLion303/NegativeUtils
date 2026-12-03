@@ -195,6 +195,8 @@ public final class AnnouncementEditorScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
+        float responsiveScale = ResponsiveGui.scale(width, height, 960, 600);
+        ResponsiveGui.begin(graphics, width, height, responsiveScale);
 
         int panelWidth = Math.min(760, width - 28);
         int left = (width - panelWidth) / 2;
@@ -263,6 +265,7 @@ public final class AnnouncementEditorScreen extends Screen {
         }
 
         super.render(graphics, mouseX, mouseY, partialTick);
+        ResponsiveGui.end(graphics);
     }
 
     @Override
@@ -306,6 +309,9 @@ public final class AnnouncementEditorScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        float responsiveScale = ResponsiveGui.scale(width, height, 960, 600);
+        mouseX = ResponsiveGui.mouseX(mouseX, width, responsiveScale);
+        mouseY = ResponsiveGui.mouseY(mouseY, height, responsiveScale);
         if (mouseX >= bodyX && mouseX <= bodyX + bodyWidth
                 && mouseY >= bodyY && mouseY <= bodyY + bodyHeight) {
             int visibleRows = Math.max(1, (bodyHeight - 16) / 12);

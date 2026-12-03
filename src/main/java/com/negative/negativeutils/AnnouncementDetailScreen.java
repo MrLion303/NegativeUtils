@@ -34,6 +34,8 @@ public final class AnnouncementDetailScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
+        float responsiveScale = ResponsiveGui.scale(width, height, 900, 540);
+        ResponsiveGui.begin(graphics, width, height, responsiveScale);
 
         int panelWidth = Math.min(700, width - 32);
         int left = (width - panelWidth) / 2;
@@ -80,10 +82,14 @@ public final class AnnouncementDetailScreen extends Screen {
         }
 
         super.render(graphics, mouseX, mouseY, partialTick);
+        ResponsiveGui.end(graphics);
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        float responsiveScale = ResponsiveGui.scale(width, height, 900, 540);
+        mouseX = ResponsiveGui.mouseX(mouseX, width, responsiveScale);
+        mouseY = ResponsiveGui.mouseY(mouseY, height, responsiveScale);
         scroll -= (int)Math.signum(delta) * 3;
         return true;
     }

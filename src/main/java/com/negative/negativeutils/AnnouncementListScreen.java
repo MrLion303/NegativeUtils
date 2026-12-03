@@ -56,6 +56,8 @@ public final class AnnouncementListScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
+        float responsiveScale = ResponsiveGui.scale(width, height, 900, 540);
+        ResponsiveGui.begin(graphics, width, height, responsiveScale);
         panelWidth = Math.min(720, width - 36);
         panelLeft = (width - panelWidth) / 2;
         int panelTop = 30;
@@ -104,6 +106,7 @@ public final class AnnouncementListScreen extends Screen {
         }
 
         super.render(graphics, mouseX, mouseY, partialTick);
+        ResponsiveGui.end(graphics);
     }
 
     private void drawTab(GuiGraphics graphics, int x, int y, int tabWidth, String text, int tab) {
@@ -178,6 +181,9 @@ public final class AnnouncementListScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        float responsiveScale = ResponsiveGui.scale(width, height, 900, 540);
+        mouseX = ResponsiveGui.mouseX(mouseX, width, responsiveScale);
+        mouseY = ResponsiveGui.mouseY(mouseY, height, responsiveScale);
         scroll -= delta * 28;
         return true;
     }
