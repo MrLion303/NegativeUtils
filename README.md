@@ -410,7 +410,7 @@ El mod está diseñado para funcionar como mod de **cliente y servidor** en serv
 
 NegativeUtils incorpora cuatro bloques visuales independientes:
 
-- **Gateway decorativo** (`negativeutils:end_gateway_decorativo`): reproduce el efecto estelar del End Gateway, sin teletransportar entidades, sin rayo morado y sin colisión. Se coloca con `/setblock ~ ~ ~ negativeutils:end_gateway_decorativo`.
+- **Gateway decorativo** (`negativeutils:end_gateway_decorativo`): reproduce el cubo tridimensional del End Gateway, renderizando sus caras libres en las seis direcciones. No teletransporta entidades, no genera el rayo morado y no tiene colisión física; puede seleccionarse y romperse a mano, y suelta su propio bloque. Se coloca con `/setblock ~ ~ ~ negativeutils:end_gateway_decorativo`.
 - **Portal del Tiempo** (`negativeutils:portal_tiempo`): portal animado verde.
 - **Portal del Alma** (`negativeutils:portal_alma`): portal animado amarillo.
 - **Portal del Espacio** (`negativeutils:portal_espacio`): portal animado celeste.
@@ -437,4 +437,4 @@ NegativeUtils forma parte de los proyectos de **Negative Studios**.
 
 La versión actual está en desarrollo y las funciones pueden seguir ampliándose o modificándose.
 
-**Versión:** 1.0.8
+**Versión:** 1.0.10

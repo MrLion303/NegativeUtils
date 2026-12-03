@@ -38,7 +38,7 @@ public final class ModBlocks {
     public static final RegistryObject<Block> DECORATIVE_GATEWAY_BLOCK = BLOCKS.register(
             "end_gateway_decorativo",
             () -> new DecorativeGatewayBlock(BlockBehaviour.Properties.of()
-                    .strength(-1.0F, 3600000.0F).noCollission().noOcclusion()
+                    .strength(0.5F).noCollission().noOcclusion()
                     .lightLevel(state -> 15)
                     .isRedstoneConductor((state, level, pos) -> false)));
 

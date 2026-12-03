@@ -20,12 +20,14 @@ public final class DecorativeGatewayBlock extends BaseEntityBlock {
     @Override
     public RenderShape getRenderShape(BlockState state) { return RenderShape.INVISIBLE; }
 
+    // Aunque el bloque no tiene modelo normal, debe poder seleccionarse con la mira.
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
                                net.minecraft.world.phys.shapes.CollisionContext context) {
-        return Shapes.empty();
+        return Shapes.block();
     }
 
+    // El Gateway sigue siendo atravesable: solo se usa una forma de selección.
     @Override
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos,
                                         net.minecraft.world.phys.shapes.CollisionContext context) {
