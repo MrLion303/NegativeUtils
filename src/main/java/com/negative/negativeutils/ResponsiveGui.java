@@ -1,4 +1,4 @@
-package com/negative/negativeutils;
+package com.negative.negativeutils;
 
 import net.minecraft.client.gui.GuiGraphics;
 
@@ -18,9 +18,7 @@ public final class ResponsiveGui {
         graphics.pose().translate(-width / 2.0D, -height / 2.0D, 0.0D);
     }
 
-    public static void end(GuiGraphics graphics) {
-        graphics.pose().popPose();
-    }
+    public static void end(GuiGraphics graphics) { graphics.pose().popPose(); }
 
     public static double mouseX(double x, int width, float scale) {
         return (x - width / 2.0D) / scale + width / 2.0D;
