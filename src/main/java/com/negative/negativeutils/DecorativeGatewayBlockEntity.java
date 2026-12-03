@@ -16,7 +16,12 @@ public final class DecorativeGatewayBlockEntity extends TheEndPortalBlockEntity 
     @Override
     public boolean shouldRenderFace(Direction direction) {
         if (level == null) return true;
-        BlockState adjacent = level.getBlockState(getBlockPos().relative(direction));
-        return Block.shouldRenderFace(getBlockState(), adjacent, direction);
+        return Block.shouldRenderFace(
+                getBlockState(),
+                level,
+                getBlockPos(),
+                direction,
+                getBlockPos().relative(direction)
+        );
     }
 }
