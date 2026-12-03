@@ -159,10 +159,10 @@ public final class AnnouncementListScreen extends Screen {
                 List<AnnouncementSavedData.Announcement> announcements = visibleAnnouncements();
                 if (index >= 0 && index < announcements.size()) {
                     AnnouncementSavedData.Announcement announcement = announcements.get(index);
+                    AnnouncementNetwork.markRead(announcement.id());
                     if (admin) {
                         Minecraft.getInstance().setScreen(new AnnouncementEditorScreen(announcement));
                     } else {
-                        AnnouncementNetwork.markRead(announcement.id());
                         Minecraft.getInstance().setScreen(new AnnouncementDetailScreen(announcement));
                     }
                     return true;
