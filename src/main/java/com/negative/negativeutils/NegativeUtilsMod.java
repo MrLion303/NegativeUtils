@@ -27,6 +27,7 @@ public final class NegativeUtilsMod {
         VoicechatMuteStateNetwork.register();
         TimeDelayNetwork.register();
         WaypointNetwork.register();
+        AnnouncementNetwork.register();
         CameraNetwork.register();
         F5PerspectiveNetwork.register();
         CommandSequenceNetwork.register();

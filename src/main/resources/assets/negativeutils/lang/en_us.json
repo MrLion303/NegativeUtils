@@ -16,5 +16,6 @@
   "block.negativeutils.portal_alma": "Soul Portal",
   "item.negativeutils.portal_alma": "Soul Portal",
   "block.negativeutils.portal_espacio": "Space Portal",
-  "item.negativeutils.portal_espacio": "Space Portal"
+  "item.negativeutils.portal_espacio": "Space Portal",
+  "key.negativeutils.open_announcements": "Open announcements"
 }

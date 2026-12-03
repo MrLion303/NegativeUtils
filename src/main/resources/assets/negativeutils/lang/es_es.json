@@ -16,5 +16,6 @@
   "block.negativeutils.portal_alma": "Portal del Alma",
   "item.negativeutils.portal_alma": "Portal del Alma",
   "block.negativeutils.portal_espacio": "Portal del Espacio",
-  "item.negativeutils.portal_espacio": "Portal del Espacio"
+  "item.negativeutils.portal_espacio": "Portal del Espacio",
+  "key.negativeutils.open_announcements": "Abrir anuncios (Ñ)"
 }
