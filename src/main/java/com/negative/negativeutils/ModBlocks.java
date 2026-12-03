@@ -62,6 +62,8 @@ public final class ModBlocks {
             () -> new BlockItem(COMMAND_SEQUENCE_BLOCK.get(), new Item.Properties()));
     public static final RegistryObject<Item> COMMUNICATOR_BLOCK_ITEM = ITEMS.register("comunicador",
             () -> new BlockItem(COMMUNICATOR_BLOCK.get(), new Item.Properties().rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> DECORATIVE_GATEWAY_BLOCK_ITEM = ITEMS.register("end_gateway_decorativo",
+            () -> new BlockItem(DECORATIVE_GATEWAY_BLOCK.get(), new Item.Properties()));
     public static final RegistryObject<Item> PORTAL_TIEMPO_BLOCK_ITEM = ITEMS.register("portal_tiempo",
             () -> new BlockItem(PORTAL_TIEMPO_BLOCK.get(), new Item.Properties()));
     public static final RegistryObject<Item> PORTAL_ALMA_BLOCK_ITEM = ITEMS.register("portal_alma",

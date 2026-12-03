@@ -18,6 +18,7 @@ public final class ModCreativeModeTabs {
             output.accept(ModBlocks.TIME_DELAY_BLOCK_ITEM.get());
             output.accept(ModBlocks.COMMAND_SEQUENCE_BLOCK_ITEM.get());
             output.accept(ModBlocks.COMMUNICATOR_BLOCK_ITEM.get());
+            output.accept(ModBlocks.DECORATIVE_GATEWAY_BLOCK_ITEM.get());
             output.accept(ModBlocks.PORTAL_TIEMPO_BLOCK_ITEM.get());
             output.accept(ModBlocks.PORTAL_ALMA_BLOCK_ITEM.get());
             output.accept(ModBlocks.PORTAL_ESPACIO_BLOCK_ITEM.get());
