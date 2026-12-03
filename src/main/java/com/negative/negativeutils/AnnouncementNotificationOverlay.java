@@ -60,11 +60,11 @@ public final class AnnouncementNotificationOverlay {
 
         String key = AnnouncementClientModEvents.OPEN_ANNOUNCEMENTS.getTranslatedKeyMessage().getString();
         Minecraft minecraft = Minecraft.getInstance();
-        minecraft.font.drawShadow(graphics.pose(), Component.literal("Nuevo anuncio"),
-                drawX + 60, drawY + 13, 0xFFFFFFFF);
-        minecraft.font.drawShadow(graphics.pose(),
+        graphics.drawString(minecraft.font, Component.literal("Nuevo anuncio"),
+                drawX + 60, drawY + 13, 0xFFFFFFFF, true);
+        graphics.drawString(minecraft.font,
                 Component.literal("Presiona [" + key + "] para abrir anuncios"),
-                drawX + 60, drawY + 34, 0xFFBFC6D0);
+                drawX + 60, drawY + 34, 0xFFBFC6D0, true);
     }
 
     private static float ease(float value) {
