@@ -14,7 +14,8 @@ public final class AnnouncementDetailScreen extends Screen {
     private int scroll;
     private int contentTop;
     private int contentBottom;
-    private List<FormattedCharSequence> lines = List.of();
+    private List<FormattedCharSequence> bodyLines = List.of();
+    private List<FormattedCharSequence> summaryLines = List.of();
 
     public AnnouncementDetailScreen(AnnouncementSavedData.Announcement announcement) {
         super(Component.literal(announcement.title()));
@@ -26,44 +27,63 @@ public final class AnnouncementDetailScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Volver"),
                 button -> Minecraft.getInstance().setScreen(new AnnouncementListScreen(false)))
                 .bounds(width / 2 - 48, height - 42, 96, 22).build());
-        contentTop = 102;
-        contentBottom = height - 62;
-        lines = font.split(Component.literal(announcement.body()), Math.min(620, width - 100));
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
         NegativeUtilsGuiStyle.renderFrame(graphics, width, height);
+
         int panelWidth = Math.min(700, width - 32);
         int left = (width - panelWidth) / 2;
-        graphics.fill(left, 24, left + panelWidth, height - 24, 0xE8141B24);
-        graphics.fill(left, 24, left + panelWidth, 26, 0xFF54D6FF);
+        int right = left + panelWidth;
+        int innerLeft = left + 28;
+        int innerWidth = panelWidth - 56;
+
+        graphics.fill(left, 24, right, height - 24, 0xE8141B24);
+        graphics.fill(left, 24, right, 26, 0xFF54D6FF);
+
+        // Encabezado: título del anuncio.
         graphics.drawCenteredString(font, announcement.title(), width / 2, 39, 0xFFFFFFFF);
 
-        int innerWidth = panelWidth - 56;
-        lines = font.split(Component.literal(announcement.body()), innerWidth);
-        contentTop = 82;
+        // La descripción corta siempre queda visible debajo del título.
+        summaryLines = font.split(Component.literal(announcement.summary()), innerWidth);
+        int summaryY = 61;
+        for (int i = 0; i < summaryLines.size(); i++) {
+            graphics.drawString(font, summaryLines.get(i), innerLeft, summaryY + i * 11,
+                    0xFFB8C6D6, false);
+        }
+
+        // Separador y comienzo del texto completo.
+        int dividerY = summaryY + Math.max(1, summaryLines.size()) * 11 + 7;
+        graphics.fill(left + 18, dividerY, right - 18, dividerY + 1, 0x6654D6FF);
+
+        contentTop = dividerY + 12;
         contentBottom = height - 72;
+        bodyLines = font.split(Component.literal(announcement.body()), innerWidth);
+
         int visibleLines = Math.max(1, (contentBottom - contentTop) / 12);
-        int maxScroll = Math.max(0, lines.size() - visibleLines);
+        int maxScroll = Math.max(0, bodyLines.size() - visibleLines);
         scroll = Math.max(0, Math.min(scroll, maxScroll));
 
-        graphics.fill(left + 18, 65, left + panelWidth - 18, 66, 0x6654D6FF);
-        graphics.enableScissor(left + 18, contentTop, left + panelWidth - 18, contentBottom);
-        for (int i = 0; i < visibleLines && i + scroll < lines.size(); i++) {
-            graphics.drawString(font, lines.get(i + scroll), left + 28, contentTop + i * 12, 0xFFE5EAF0, false);
+        // La descripción larga es la única parte desplazable.
+        graphics.enableScissor(left + 18, contentTop, right - 18, Math.max(contentTop + 1, contentBottom));
+        for (int i = 0; i < visibleLines && i + scroll < bodyLines.size(); i++) {
+            graphics.drawString(font, bodyLines.get(i + scroll), innerLeft,
+                    contentTop + i * 12, 0xFFE5EAF0, false);
         }
         graphics.disableScissor();
 
         if (maxScroll > 0) {
-            int viewHeight = contentBottom - contentTop;
-            int totalHeight = lines.size() * 12;
+            int viewHeight = Math.max(1, contentBottom - contentTop);
+            int totalHeight = bodyLines.size() * 12;
             int barHeight = Math.max(24, (int) (viewHeight * (viewHeight / (double) totalHeight)));
+            barHeight = Math.min(viewHeight, barHeight);
             int barY = contentTop + (int) ((viewHeight - barHeight) * (scroll / (double) maxScroll));
-            graphics.fill(left + panelWidth - 11, contentTop, left + panelWidth - 8, contentBottom, 0x66333A43);
-            graphics.fill(left + panelWidth - 11, barY, left + panelWidth - 8, barY + barHeight, 0xFF54D6FF);
+            graphics.fill(right - 11, contentTop, right - 8, contentBottom, 0x66333A43);
+            graphics.fill(right - 11, barY, right - 8, barY + barHeight, 0xFF54D6FF);
         }
+
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
