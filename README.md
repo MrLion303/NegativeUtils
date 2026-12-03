@@ -390,7 +390,7 @@ NegativeUtils incorpora un sistema de anuncios para comunicar información a los
 - Desde el menú administrativo puedes crear, editar y eliminar anuncios.
 - Cada anuncio permite configurar un título, una descripción corta para la lista y una descripción larga. El texto largo se escribe libremente en un cuadro multilínea amplio, con saltos de línea, selección, copiar/pegar y desplazamiento vertical, como en un bloc de notas.
 - Los anuncios se guardan en los datos del mundo y se sincronizan con los jugadores.
-- Al crear un anuncio nuevo, los jugadores conectados reciben una notificación compacta en la esquina superior izquierda. Entra desde la derecha, permanece unos segundos y sale hacia la derecha.
+- Al crear un anuncio nuevo, los jugadores conectados reciben una notificación compacta en la esquina superior derecha. Entra desde fuera de la pantalla por la derecha, permanece unos segundos alineada a ese borde y sale por la derecha.
 
 ### Persistencia y multijugador
 
@@ -437,4 +437,4 @@ NegativeUtils forma parte de los proyectos de **Negative Studios**.
 
 La versión actual está en desarrollo y las funciones pueden seguir ampliándose o modificándose.
 
-**Versión:** 1.0.6
+**Versión:** 1.0.7

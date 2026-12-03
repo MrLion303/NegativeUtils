@@ -33,7 +33,7 @@ public final class AnnouncementNotificationOverlay {
         if (elapsed < 0) return;
 
         float t = elapsed + partialTick;
-        float targetX = MARGIN;
+        float targetX = screenWidth - MARGIN - WIDTH;
         float hiddenX = screenWidth + 4;
         float x;
         if (t < ENTER_TICKS) {
