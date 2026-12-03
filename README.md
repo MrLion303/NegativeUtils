@@ -382,14 +382,15 @@ La posición y dimensión se guardan en los datos persistentes del servidor.
 
 NegativeUtils incorpora un sistema de anuncios para comunicar información a los jugadores.
 
-- La tecla **Ñ** abre el menú de anuncios de los jugadores. Puedes cambiarla desde **Opciones > Controles > NegativeUtils**.
-- Los anuncios aparecen en el orden en que fueron creados. El menú de jugadores no incluye botones ni filtros.
-- Al seleccionar un anuncio, se abre una pantalla con su descripción completa.
+- La tecla **Ñ** abre el menú de anuncios. Puedes cambiarla desde **Opciones > Controles > NegativeUtils**.
+- Los anuncios que todavía no has abierto aparecen primero en la lista. Sus títulos se muestran en **rojo**; después de abrir un anuncio, su título cambia a **verde** y queda marcado como visto.
+- El estado de lectura se guarda por UUID en los datos del mundo, por lo que permanece al salir y volver a entrar al servidor.
+- Al seleccionar un anuncio, se abre una pantalla con su descripción completa. El botón **Volver** queda en la esquina superior izquierda.
 - La administración se abre con `/negativeutils anuncios admin` y requiere permisos de operador.
 - Desde el menú administrativo puedes crear, editar y eliminar anuncios.
-- Cada anuncio permite configurar un título, una descripción corta para la lista y una descripción larga para la pantalla de lectura. La descripción larga admite varias líneas.
+- Cada anuncio permite configurar un título, una descripción corta para la lista y una descripción larga. El texto largo se escribe libremente en un cuadro multilínea amplio, con saltos de línea, selección, copiar/pegar y desplazamiento vertical, como en un bloc de notas.
 - Los anuncios se guardan en los datos del mundo y se sincronizan con los jugadores.
-- Al crear un anuncio nuevo, los jugadores conectados reciben una notificación animada con un icono de papel y el texto **«Nuevo anuncio»**. También muestra la tecla que cada jugador tenga asignada para abrir el menú.
+- Al crear un anuncio nuevo, los jugadores conectados reciben una notificación compacta en la esquina superior izquierda. Entra desde la derecha, permanece unos segundos y sale hacia la derecha.
 
 ### Persistencia y multijugador
 
@@ -436,4 +437,4 @@ NegativeUtils forma parte de los proyectos de **Negative Studios**.
 
 La versión actual está en desarrollo y las funciones pueden seguir ampliándose o modificándose.
 
-**Versión:** 1.0.5
+**Versión:** 1.0.6

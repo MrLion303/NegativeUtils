@@ -1,5 +1,8 @@
 package com.negative.negativeutils;
 
+import java.util.Set;
+import java.util.UUID;
+
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -14,6 +17,10 @@ final class AnnouncementClientPacketHandler {
 
     static void sync(java.util.List<AnnouncementSavedData.Announcement> announcements) {
         AnnouncementClientData.setAnnouncements(announcements);
+    }
+
+    static void syncRead(Set<UUID> readIds) {
+        AnnouncementClientData.setReadIds(readIds);
     }
 
     static void notifyNewAnnouncement() {

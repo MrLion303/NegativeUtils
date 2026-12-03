@@ -12,8 +12,9 @@ public final class AnnouncementNotificationOverlay {
     private static final int ENTER_TICKS = 12;
     private static final int HOLD_TICKS = 50;
     private static final int EXIT_TICKS = 12;
-    private static final int WIDTH = 340;
-    private static final int HEIGHT = 58;
+    private static final int WIDTH = 258;
+    private static final int HEIGHT = 44;
+    private static final int MARGIN = 12;
 
     private AnnouncementNotificationOverlay() {}
 
@@ -32,39 +33,36 @@ public final class AnnouncementNotificationOverlay {
         if (elapsed < 0) return;
 
         float t = elapsed + partialTick;
-        float targetX = screenWidth - WIDTH - 16;
+        float targetX = MARGIN;
+        float hiddenX = screenWidth + 4;
         float x;
         if (t < ENTER_TICKS) {
-            x = -WIDTH + (targetX + WIDTH) * ease(t / ENTER_TICKS);
+            x = hiddenX + (targetX - hiddenX) * ease(t / ENTER_TICKS);
         } else if (t < ENTER_TICKS + HOLD_TICKS) {
             x = targetX;
         } else {
             float progress = (t - ENTER_TICKS - HOLD_TICKS) / EXIT_TICKS;
-            x = targetX + (-WIDTH - targetX) * ease(progress);
+            x = targetX + (hiddenX - targetX) * ease(progress);
         }
 
-        int drawX = (int) x;
-        int drawY = 18;
-        graphics.fill(drawX - 2, drawY - 2, drawX + WIDTH + 2, drawY + HEIGHT + 2, 0x99000000);
+        int drawX = (int)x;
+        int drawY = MARGIN;
+        graphics.fill(drawX - 1, drawY - 1, drawX + WIDTH + 1, drawY + HEIGHT + 1, 0x99000000);
         graphics.fill(drawX, drawY, drawX + WIDTH, drawY + HEIGHT, 0xFF30343D);
-        graphics.fill(drawX, drawY, drawX + WIDTH, drawY + 2, 0xFF626A76);
-        graphics.fill(drawX, drawY + HEIGHT - 2, drawX + WIDTH, drawY + HEIGHT, 0xFF626A76);
-        graphics.fill(drawX, drawY, drawX + 2, drawY + HEIGHT, 0xFF626A76);
-        graphics.fill(drawX + WIDTH - 2, drawY, drawX + WIDTH, drawY + HEIGHT, 0xFF626A76);
+        graphics.fill(drawX, drawY, drawX + WIDTH, drawY + 1, 0xFF626A76);
+        graphics.fill(drawX, drawY + HEIGHT - 1, drawX + WIDTH, drawY + HEIGHT, 0xFF626A76);
+        graphics.fill(drawX, drawY, drawX + 1, drawY + HEIGHT, 0xFF626A76);
+        graphics.fill(drawX + WIDTH - 1, drawY, drawX + WIDTH, drawY + HEIGHT, 0xFF626A76);
 
-        graphics.pose().pushPose();
-        graphics.pose().translate(drawX + 18, drawY + 15, 0);
-        graphics.pose().scale(2.0F, 2.0F, 1.0F);
-        graphics.renderItem(new ItemStack(Items.PAPER), 0, 0);
-        graphics.pose().popPose();
+        graphics.renderItem(new ItemStack(Items.PAPER), drawX + 10, drawY + 13);
 
         String key = AnnouncementClientModEvents.OPEN_ANNOUNCEMENTS.getTranslatedKeyMessage().getString();
         Minecraft minecraft = Minecraft.getInstance();
         graphics.drawString(minecraft.font, Component.literal("Nuevo anuncio"),
-                drawX + 60, drawY + 13, 0xFFFFFFFF, true);
+                drawX + 36, drawY + 9, 0xFFFFFFFF, false);
         graphics.drawString(minecraft.font,
                 Component.literal("Presiona [" + key + "] para abrir anuncios"),
-                drawX + 60, drawY + 34, 0xFFBFC6D0, true);
+                drawX + 36, drawY + 25, 0xFFBFC6D0, false);
     }
 
     private static float ease(float value) {

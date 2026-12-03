@@ -1,5 +1,7 @@
 package com.negative.negativeutils;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import net.minecraft.client.Minecraft;
@@ -36,6 +38,13 @@ public final class AnnouncementListScreen extends Screen {
         }
     }
 
+    private List<AnnouncementSavedData.Announcement> orderedAnnouncements() {
+        List<AnnouncementSavedData.Announcement> result =
+                new ArrayList<>(AnnouncementClientData.getAnnouncements());
+        result.sort(Comparator.comparing(announcement -> AnnouncementClientData.hasRead(announcement.id())));
+        return result;
+    }
+
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
@@ -52,7 +61,7 @@ public final class AnnouncementListScreen extends Screen {
         cardLeft = panelLeft + 14;
         cardWidth = panelWidth - 28;
 
-        List<AnnouncementSavedData.Announcement> announcements = AnnouncementClientData.getAnnouncements();
+        List<AnnouncementSavedData.Announcement> announcements = orderedAnnouncements();
         int contentHeight = announcements.size() * (CARD_HEIGHT + CARD_GAP);
         int viewHeight = Math.max(0, listBottom - listTop);
         double maxScroll = Math.max(0, contentHeight - viewHeight);
@@ -66,7 +75,7 @@ public final class AnnouncementListScreen extends Screen {
                     width / 2, listTop + 24, 0xFFB8C2CC);
         } else {
             for (int i = 0; i < announcements.size(); i++) {
-                int y = listTop + i * (CARD_HEIGHT + CARD_GAP) - (int) scroll;
+                int y = listTop + i * (CARD_HEIGHT + CARD_GAP) - (int)scroll;
                 if (y + CARD_HEIGHT < listTop || y > listBottom) continue;
                 drawAnnouncement(graphics, announcements.get(i), i + 1, y);
             }
@@ -74,8 +83,8 @@ public final class AnnouncementListScreen extends Screen {
         graphics.disableScissor();
 
         if (maxScroll > 0) {
-            int barHeight = Math.max(22, (int) (viewHeight * (viewHeight / (double) contentHeight)));
-            int barY = listTop + (int) ((viewHeight - barHeight) * (scroll / maxScroll));
+            int barHeight = Math.max(22, (int)(viewHeight * (viewHeight / (double)contentHeight)));
+            int barY = listTop + (int)((viewHeight - barHeight) * (scroll / maxScroll));
             graphics.fill(panelLeft + panelWidth - 6, listTop, panelLeft + panelWidth - 3, listBottom, 0x66333A43);
             graphics.fill(panelLeft + panelWidth - 6, barY, panelLeft + panelWidth - 3, barY + barHeight, 0xFF54D6FF);
         }
@@ -88,7 +97,8 @@ public final class AnnouncementListScreen extends Screen {
         graphics.fill(cardLeft, y, cardLeft + cardWidth, y + CARD_HEIGHT, 0xB91B222C);
         graphics.fill(cardLeft, y, cardLeft + 3, y + CARD_HEIGHT, 0xFF54D6FF);
         graphics.drawString(font, number + ".", cardLeft + 12, y + 10, 0xFF54D6FF, false);
-        graphics.drawString(font, trim(announcement.title(), 72), cardLeft + 34, y + 9, 0xFFFFFFFF, false);
+        int titleColor = AnnouncementClientData.hasRead(announcement.id()) ? 0xFF65D66F : 0xFFFF5555;
+        graphics.drawString(font, trim(announcement.title(), 72), cardLeft + 34, y + 9, titleColor, false);
 
         List<net.minecraft.util.FormattedCharSequence> lines =
                 font.split(Component.literal(announcement.summary()), cardWidth - 54);
@@ -110,13 +120,16 @@ public final class AnnouncementListScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0 && mouseX >= cardLeft && mouseX <= cardLeft + cardWidth
                 && mouseY >= listTop && mouseY <= listBottom) {
-            int index = (int) ((mouseY - listTop + scroll) / (CARD_HEIGHT + CARD_GAP));
-            List<AnnouncementSavedData.Announcement> announcements = AnnouncementClientData.getAnnouncements();
+            int index = (int)((mouseY - listTop + scroll) / (CARD_HEIGHT + CARD_GAP));
+            List<AnnouncementSavedData.Announcement> announcements = orderedAnnouncements();
             if (index >= 0 && index < announcements.size()) {
                 AnnouncementSavedData.Announcement announcement = announcements.get(index);
-                Minecraft.getInstance().setScreen(admin
-                        ? new AnnouncementEditorScreen(announcement)
-                        : new AnnouncementDetailScreen(announcement));
+                if (admin) {
+                    Minecraft.getInstance().setScreen(new AnnouncementEditorScreen(announcement));
+                } else {
+                    AnnouncementNetwork.markRead(announcement.id());
+                    Minecraft.getInstance().setScreen(new AnnouncementDetailScreen(announcement));
+                }
                 return true;
             }
         }

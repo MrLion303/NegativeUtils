@@ -2,6 +2,8 @@ package com.negative.negativeutils;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -16,7 +18,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class AnnouncementNetwork {
-    private static final String PROTOCOL = "1";
+    private static final String PROTOCOL = "2";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(NegativeUtilsMod.MOD_ID, "announcements"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
@@ -34,6 +36,10 @@ public final class AnnouncementNetwork {
         CHANNEL.registerMessage(4, SyncPacket.class, SyncPacket::encode, SyncPacket::decode, SyncPacket::handle);
         CHANNEL.registerMessage(5, NewAnnouncementPacket.class, NewAnnouncementPacket::encode,
                 NewAnnouncementPacket::decode, NewAnnouncementPacket::handle);
+        CHANNEL.registerMessage(6, MarkReadPacket.class, MarkReadPacket::encode,
+                MarkReadPacket::decode, MarkReadPacket::handle);
+        CHANNEL.registerMessage(7, ReadSyncPacket.class, ReadSyncPacket::encode,
+                ReadSyncPacket::decode, ReadSyncPacket::handle);
     }
 
     public static void requestAnnouncements() {
@@ -56,8 +62,7 @@ public final class AnnouncementNetwork {
     }
 
     private static void syncToPlayer(ServerPlayer player) {
-        AnnouncementSavedData data = AnnouncementSavedData.get(player.getServer());
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new SyncPacket(data.getAnnouncements()));
+        syncStateToPlayer(player);
     }
 
     private static void notifyNewAnnouncement() {
@@ -72,6 +77,17 @@ public final class AnnouncementNetwork {
         CHANNEL.sendToServer(new DeletePacket(id));
     }
 
+    public static void markRead(UUID id) {
+        if (id != null) CHANNEL.sendToServer(new MarkReadPacket(id));
+    }
+
+    private static void syncStateToPlayer(ServerPlayer player) {
+        AnnouncementSavedData announcements = AnnouncementSavedData.get(player.getServer());
+        AnnouncementReadSavedData reads = AnnouncementReadSavedData.get(player.getServer());
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new SyncPacket(announcements.getAnnouncements()));
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new ReadSyncPacket(reads.readIds(player.getUUID())));
+    }
+
     private record RequestPacket() {
         static void encode(RequestPacket packet, FriendlyByteBuf buffer) {}
         static RequestPacket decode(FriendlyByteBuf buffer) { return new RequestPacket(); }
@@ -80,8 +96,7 @@ public final class AnnouncementNetwork {
             context.enqueueWork(() -> {
                 ServerPlayer player = context.getSender();
                 if (player != null) {
-                    AnnouncementSavedData data = AnnouncementSavedData.get(player.getServer());
-                    CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new SyncPacket(data.getAnnouncements()));
+                    syncStateToPlayer(player);
                 }
             });
             context.setPacketHandled(true);
@@ -198,6 +213,63 @@ public final class AnnouncementNetwork {
             NetworkEvent.Context context = supplier.get();
             context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
                     () -> () -> AnnouncementClientPacketHandler.sync(packet.announcements)));
+            context.setPacketHandled(true);
+        }
+    }
+
+    private record MarkReadPacket(UUID announcementId) {
+        static void encode(MarkReadPacket packet, FriendlyByteBuf buffer) {
+            buffer.writeUUID(packet.announcementId);
+        }
+
+        static MarkReadPacket decode(FriendlyByteBuf buffer) {
+            return new MarkReadPacket(buffer.readUUID());
+        }
+
+        static void handle(MarkReadPacket packet, Supplier<NetworkEvent.Context> supplier) {
+            NetworkEvent.Context context = supplier.get();
+            context.enqueueWork(() -> {
+                ServerPlayer player = context.getSender();
+                if (player == null) return;
+
+                AnnouncementSavedData announcements = AnnouncementSavedData.get(player.getServer());
+                boolean exists = announcements.getAnnouncements().stream()
+                        .anyMatch(announcement -> announcement.id().equals(packet.announcementId));
+                if (!exists) return;
+
+                AnnouncementReadSavedData reads = AnnouncementReadSavedData.get(player.getServer());
+                reads.markRead(player.getUUID(), packet.announcementId);
+                CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                        new ReadSyncPacket(reads.readIds(player.getUUID())));
+            });
+            context.setPacketHandled(true);
+        }
+    }
+
+    private static class ReadSyncPacket {
+        private final Set<UUID> readIds;
+
+        ReadSyncPacket(Set<UUID> readIds) {
+            this.readIds = Set.copyOf(readIds);
+        }
+
+        static void encode(ReadSyncPacket packet, FriendlyByteBuf buffer) {
+            buffer.writeVarInt(packet.readIds.size());
+            for (UUID id : packet.readIds) buffer.writeUUID(id);
+        }
+
+        static ReadSyncPacket decode(FriendlyByteBuf buffer) {
+            int count = buffer.readVarInt();
+            if (count < 0 || count > 10000) throw new IllegalArgumentException("Lista de anuncios vistos inválida.");
+            Set<UUID> ids = new HashSet<>();
+            for (int i = 0; i < count; i++) ids.add(buffer.readUUID());
+            return new ReadSyncPacket(ids);
+        }
+
+        static void handle(ReadSyncPacket packet, Supplier<NetworkEvent.Context> supplier) {
+            NetworkEvent.Context context = supplier.get();
+            context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                    () -> () -> AnnouncementClientPacketHandler.syncRead(packet.readIds)));
             context.setPacketHandled(true);
         }
     }

@@ -24,9 +24,11 @@ public final class AnnouncementDetailScreen extends Screen {
 
     @Override
     protected void init() {
+        int panelWidth = Math.min(700, width - 32);
+        int left = (width - panelWidth) / 2;
         addRenderableWidget(Button.builder(Component.literal("Volver"),
                 button -> Minecraft.getInstance().setScreen(new AnnouncementListScreen(false)))
-                .bounds(width / 2 - 48, height - 42, 96, 22).build());
+                .bounds(left + 12, 32, 76, 22).build());
     }
 
     @Override
@@ -42,11 +44,8 @@ public final class AnnouncementDetailScreen extends Screen {
 
         graphics.fill(left, 24, right, height - 24, 0xE8141B24);
         graphics.fill(left, 24, right, 26, 0xFF54D6FF);
-
-        // Encabezado: título del anuncio.
         graphics.drawCenteredString(font, announcement.title(), width / 2, 39, 0xFFFFFFFF);
 
-        // La descripción corta siempre queda visible debajo del título.
         summaryLines = font.split(Component.literal(announcement.summary()), innerWidth);
         int summaryY = 61;
         for (int i = 0; i < summaryLines.size(); i++) {
@@ -54,19 +53,16 @@ public final class AnnouncementDetailScreen extends Screen {
                     0xFFB8C6D6, false);
         }
 
-        // Separador y comienzo del texto completo.
         int dividerY = summaryY + Math.max(1, summaryLines.size()) * 11 + 7;
         graphics.fill(left + 18, dividerY, right - 18, dividerY + 1, 0x6654D6FF);
-
         contentTop = dividerY + 12;
-        contentBottom = height - 72;
+        contentBottom = height - 56;
         bodyLines = font.split(Component.literal(announcement.body()), innerWidth);
 
         int visibleLines = Math.max(1, (contentBottom - contentTop) / 12);
         int maxScroll = Math.max(0, bodyLines.size() - visibleLines);
         scroll = Math.max(0, Math.min(scroll, maxScroll));
 
-        // La descripción larga es la única parte desplazable.
         graphics.enableScissor(left + 18, contentTop, right - 18, Math.max(contentTop + 1, contentBottom));
         for (int i = 0; i < visibleLines && i + scroll < bodyLines.size(); i++) {
             graphics.drawString(font, bodyLines.get(i + scroll), innerLeft,
@@ -77,9 +73,9 @@ public final class AnnouncementDetailScreen extends Screen {
         if (maxScroll > 0) {
             int viewHeight = Math.max(1, contentBottom - contentTop);
             int totalHeight = bodyLines.size() * 12;
-            int barHeight = Math.max(24, (int) (viewHeight * (viewHeight / (double) totalHeight)));
+            int barHeight = Math.max(24, (int)(viewHeight * (viewHeight / (double)totalHeight)));
             barHeight = Math.min(viewHeight, barHeight);
-            int barY = contentTop + (int) ((viewHeight - barHeight) * (scroll / (double) maxScroll));
+            int barY = contentTop + (int)((viewHeight - barHeight) * (scroll / (double)maxScroll));
             graphics.fill(right - 11, contentTop, right - 8, contentBottom, 0x66333A43);
             graphics.fill(right - 11, barY, right - 8, barY + barHeight, 0xFF54D6FF);
         }
@@ -89,7 +85,7 @@ public final class AnnouncementDetailScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        scroll -= (int) Math.signum(delta) * 3;
+        scroll -= (int)Math.signum(delta) * 3;
         return true;
     }
 
