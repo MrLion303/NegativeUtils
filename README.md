@@ -383,7 +383,7 @@ La posición y dimensión se guardan en los datos persistentes del servidor.
 NegativeUtils incorpora un sistema de anuncios para comunicar información a los jugadores.
 
 - La tecla **Ñ** abre el menú de anuncios. Puedes cambiarla desde **Opciones > Controles > NegativeUtils**.
-- Los anuncios que todavía no has abierto aparecen primero en la lista. Sus títulos se muestran en **rojo**; después de abrir un anuncio, su título cambia a **verde** y queda marcado como visto.
+- La lista tiene las pestañas **All**, **Sin leer** y **Leídos**. En **All**, los anuncios que todavía no has abierto aparecen primero. Sus títulos se muestran en **rojo**; después de abrir uno, su título cambia a **verde** y queda marcado como visto.
 - El estado de lectura se guarda por UUID en los datos del mundo, por lo que permanece al salir y volver a entrar al servidor.
 - Al seleccionar un anuncio, se abre una pantalla con su descripción completa. El botón **Volver** queda en la esquina superior izquierda.
 - La administración se abre con `/negativeutils anuncios admin` y requiere permisos de operador.

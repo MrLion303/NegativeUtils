@@ -9,9 +9,12 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 public final class AnnouncementListScreen extends Screen {
     private final boolean admin;
+    private int filter;
     private double scroll;
     private int panelLeft;
     private int panelWidth;
@@ -19,8 +22,8 @@ public final class AnnouncementListScreen extends Screen {
     private int listBottom;
     private int cardLeft;
     private int cardWidth;
-    private static final int CARD_HEIGHT = 62;
-    private static final int CARD_GAP = 6;
+    private static final int CARD_HEIGHT = 64;
+    private static final int CARD_GAP = 5;
 
     public AnnouncementListScreen(boolean admin) {
         super(Component.literal(admin ? "Administrar anuncios" : "Anuncios"));
@@ -29,39 +32,50 @@ public final class AnnouncementListScreen extends Screen {
 
     @Override
     protected void init() {
-        panelWidth = Math.min(760, width - 32);
+        panelWidth = Math.min(720, width - 36);
         panelLeft = (width - panelWidth) / 2;
         if (admin) {
-            addRenderableWidget(Button.builder(Component.literal("Crear anuncio"),
+            addRenderableWidget(Button.builder(Component.literal("Crear"),
                     button -> Minecraft.getInstance().setScreen(new AnnouncementEditorScreen(null)))
-                    .bounds(panelLeft + panelWidth - 132, 42, 116, 22).build());
+                    .bounds(panelLeft + panelWidth - 106, 47, 94, 24).build());
         }
     }
 
-    private List<AnnouncementSavedData.Announcement> orderedAnnouncements() {
-        List<AnnouncementSavedData.Announcement> result =
-                new ArrayList<>(AnnouncementClientData.getAnnouncements());
-        result.sort(Comparator.comparing(announcement -> AnnouncementClientData.hasRead(announcement.id())));
+    private List<AnnouncementSavedData.Announcement> visibleAnnouncements() {
+        List<AnnouncementSavedData.Announcement> result = new ArrayList<>();
+        for (AnnouncementSavedData.Announcement announcement : AnnouncementClientData.getAnnouncements()) {
+            boolean read = AnnouncementClientData.hasRead(announcement.id());
+            if (filter == 0 || (filter == 1 && !read) || (filter == 2 && read)) result.add(announcement);
+        }
+        if (filter == 0) {
+            result.sort(Comparator.comparing(announcement -> AnnouncementClientData.hasRead(announcement.id())));
+        }
         return result;
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
-        NegativeUtilsGuiStyle.renderFrame(graphics, width, height);
-        panelWidth = Math.min(760, width - 32);
+        panelWidth = Math.min(720, width - 36);
         panelLeft = (width - panelWidth) / 2;
-        graphics.fill(panelLeft, 24, panelLeft + panelWidth, height - 24, 0xE8141B24);
-        graphics.fill(panelLeft, 24, panelLeft + panelWidth, 26, 0xFF54D6FF);
+        int panelTop = 30;
+
+        graphics.fill(panelLeft, panelTop, panelLeft + panelWidth, height - 24, 0xB9000000);
+        graphics.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + 2, 0xFF777777);
         graphics.drawCenteredString(font, admin ? "Administrar anuncios" : "Anuncios",
-                width / 2, 31, 0xFFFFFFFF);
+                width / 2, 12, 0xFFFFFFFF);
 
-        listTop = 76;
-        listBottom = height - 42;
-        cardLeft = panelLeft + 14;
-        cardWidth = panelWidth - 28;
+        int tabX = panelLeft + 12;
+        drawTab(graphics, tabX, 47, 116, "All", 0);
+        drawTab(graphics, tabX + 122, 47, 145, "Sin leer", 1);
+        drawTab(graphics, tabX + 273, 47, 132, "Leídos", 2);
 
-        List<AnnouncementSavedData.Announcement> announcements = orderedAnnouncements();
+        listTop = 82;
+        listBottom = height - 38;
+        cardLeft = panelLeft + 12;
+        cardWidth = panelWidth - 24;
+
+        List<AnnouncementSavedData.Announcement> announcements = visibleAnnouncements();
         int contentHeight = announcements.size() * (CARD_HEIGHT + CARD_GAP);
         int viewHeight = Math.max(0, listBottom - listTop);
         double maxScroll = Math.max(0, contentHeight - viewHeight);
@@ -69,15 +83,15 @@ public final class AnnouncementListScreen extends Screen {
 
         graphics.enableScissor(panelLeft + 6, listTop, panelLeft + panelWidth - 6, listBottom);
         if (announcements.isEmpty()) {
-            graphics.drawCenteredString(font,
-                    admin ? "Todavía no hay anuncios. Pulsa «Crear anuncio» para añadir uno."
-                            : "Todavía no hay anuncios.",
-                    width / 2, listTop + 24, 0xFFB8C2CC);
+            String empty = AnnouncementClientData.getAnnouncements().isEmpty()
+                ? "Todavía no hay anuncios."
+                : filter == 1 ? "Ya has leído todos los anuncios." : "Todavía no has leído anuncios.";
+            graphics.drawCenteredString(font, empty, width / 2, listTop + 24, 0xFFB8B8B8);
         } else {
             for (int i = 0; i < announcements.size(); i++) {
                 int y = listTop + i * (CARD_HEIGHT + CARD_GAP) - (int)scroll;
                 if (y + CARD_HEIGHT < listTop || y > listBottom) continue;
-                drawAnnouncement(graphics, announcements.get(i), i + 1, y);
+                drawAnnouncement(graphics, announcements.get(i), y);
             }
         }
         graphics.disableScissor();
@@ -85,55 +99,81 @@ public final class AnnouncementListScreen extends Screen {
         if (maxScroll > 0) {
             int barHeight = Math.max(22, (int)(viewHeight * (viewHeight / (double)contentHeight)));
             int barY = listTop + (int)((viewHeight - barHeight) * (scroll / maxScroll));
-            graphics.fill(panelLeft + panelWidth - 6, listTop, panelLeft + panelWidth - 3, listBottom, 0x66333A43);
-            graphics.fill(panelLeft + panelWidth - 6, barY, panelLeft + panelWidth - 3, barY + barHeight, 0xFF54D6FF);
+            graphics.fill(panelLeft + panelWidth - 5, listTop, panelLeft + panelWidth - 2, listBottom, 0x66333333);
+            graphics.fill(panelLeft + panelWidth - 5, barY, panelLeft + panelWidth - 2, barY + barHeight, 0xFFB8B8B8);
         }
 
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
-    private void drawAnnouncement(GuiGraphics graphics, AnnouncementSavedData.Announcement announcement,
-                                  int number, int y) {
-        graphics.fill(cardLeft, y, cardLeft + cardWidth, y + CARD_HEIGHT, 0xB91B222C);
-        graphics.fill(cardLeft, y, cardLeft + 3, y + CARD_HEIGHT, 0xFF54D6FF);
-        graphics.drawString(font, number + ".", cardLeft + 12, y + 10, 0xFF54D6FF, false);
-        int titleColor = AnnouncementClientData.hasRead(announcement.id()) ? 0xFF65D66F : 0xFFFF5555;
-        graphics.drawString(font, trim(announcement.title(), 72), cardLeft + 34, y + 9, titleColor, false);
+    private void drawTab(GuiGraphics graphics, int x, int y, int tabWidth, String text, int tab) {
+        int background = filter == tab ? 0xFF292929 : 0xFF777777;
+        graphics.fill(x, y, x + tabWidth, y + 24, 0xFF050505);
+        graphics.fill(x + 2, y + 2, x + tabWidth - 2, y + 22, background);
+        graphics.drawCenteredString(font, text, x + tabWidth / 2, y + 8,
+                filter == tab ? 0xFFFFFFFF : 0xFFE5E5E5);
+    }
 
-        List<net.minecraft.util.FormattedCharSequence> lines =
-                font.split(Component.literal(announcement.summary()), cardWidth - 54);
-        int shown = Math.min(2, lines.size());
-        for (int i = 0; i < shown; i++) {
-            graphics.drawString(font, lines.get(i), cardLeft + 34, y + 31 + i * 10, 0xFFB8C2CC, false);
-        }
+    private void drawAnnouncement(GuiGraphics graphics, AnnouncementSavedData.Announcement announcement, int y) {
+        boolean read = AnnouncementClientData.hasRead(announcement.id());
+        graphics.fill(cardLeft, y, cardLeft + cardWidth, y + CARD_HEIGHT, 0xB9000000);
+        graphics.fill(cardLeft, y + CARD_HEIGHT - 1, cardLeft + cardWidth, y + CARD_HEIGHT, 0x33222222);
+        graphics.renderItem(new ItemStack(Items.PAPER), cardLeft + 14, y + 22);
+
+        int textX = cardLeft + 62;
+        int titleColor = read ? 0xFF65D66F : 0xFFFF5555;
+        graphics.drawString(font, trim(announcement.title(), 68), textX, y + 12, titleColor, false);
+        graphics.drawString(font, trim(announcement.summary(), 76), textX, y + 34, 0xFFBDBDBD, false);
+
         if (admin) {
-            graphics.drawString(font, "Editar", cardLeft + cardWidth - 52, y + 10, 0xFF54D6FF, false);
+            int right = cardLeft + cardWidth - 14;
+            graphics.drawString(font, "Editar", right - 40, y + 42, 0xFFB8B8B8, false);
         }
     }
 
     private String trim(String value, int max) {
         if (value == null) return "";
-        return value.length() <= max ? value : value.substring(0, max - 3) + "...";
+        return value.length() <= max ? value : value.substring(0, Math.max(0, max - 3)) + "...";
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0 && mouseX >= cardLeft && mouseX <= cardLeft + cardWidth
-                && mouseY >= listTop && mouseY <= listBottom) {
-            int index = (int)((mouseY - listTop + scroll) / (CARD_HEIGHT + CARD_GAP));
-            List<AnnouncementSavedData.Announcement> announcements = orderedAnnouncements();
-            if (index >= 0 && index < announcements.size()) {
-                AnnouncementSavedData.Announcement announcement = announcements.get(index);
-                if (admin) {
-                    Minecraft.getInstance().setScreen(new AnnouncementEditorScreen(announcement));
-                } else {
-                    AnnouncementNetwork.markRead(announcement.id());
-                    Minecraft.getInstance().setScreen(new AnnouncementDetailScreen(announcement));
-                }
+        if (button == 0) {
+            int tabY = 47;
+            int tabX = panelLeft + 12;
+            if (mouseY >= tabY && mouseY <= tabY + 24) {
+                if (inside(mouseX, tabX, 116)) { filter = 0; scroll = 0; return true; }
+                if (inside(mouseX, tabX + 122, 145)) { filter = 1; scroll = 0; return true; }
+                if (inside(mouseX, tabX + 273, 132)) { filter = 2; scroll = 0; return true; }
+            }
+
+            if (admin && mouseY >= tabY && mouseY <= tabY + 24
+                    && mouseX >= panelLeft + panelWidth - 106 && mouseX <= panelLeft + panelWidth - 12) {
+                Minecraft.getInstance().setScreen(new AnnouncementEditorScreen(null));
                 return true;
+            }
+
+            if (mouseX >= cardLeft && mouseX <= cardLeft + cardWidth
+                    && mouseY >= listTop && mouseY <= listBottom) {
+                int index = (int)((mouseY - listTop + scroll) / (CARD_HEIGHT + CARD_GAP));
+                List<AnnouncementSavedData.Announcement> announcements = visibleAnnouncements();
+                if (index >= 0 && index < announcements.size()) {
+                    AnnouncementSavedData.Announcement announcement = announcements.get(index);
+                    if (admin) {
+                        Minecraft.getInstance().setScreen(new AnnouncementEditorScreen(announcement));
+                    } else {
+                        AnnouncementNetwork.markRead(announcement.id());
+                        Minecraft.getInstance().setScreen(new AnnouncementDetailScreen(announcement));
+                    }
+                    return true;
+                }
             }
         }
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    private boolean inside(double mouseX, int x, int tabWidth) {
+        return mouseX >= x && mouseX <= x + tabWidth;
     }
 
     @Override

@@ -195,12 +195,11 @@ public final class AnnouncementEditorScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
-        NegativeUtilsGuiStyle.renderFrame(graphics, width, height);
 
         int panelWidth = Math.min(760, width - 28);
         int left = (width - panelWidth) / 2;
-        graphics.fill(left, 24, left + panelWidth, height - 24, 0xE8141B24);
-        graphics.fill(left, 24, left + panelWidth, 26, 0xFF54D6FF);
+        graphics.fill(left, 24, left + panelWidth, height - 24, 0xE9000000);
+        graphics.fill(left, 24, left + panelWidth, 26, 0xFF777777);
 
         graphics.drawCenteredString(font, original == null ? "Crear anuncio" : "Editar anuncio",
                 width / 2, 40, 0xFFFFFFFF);
@@ -271,6 +270,7 @@ public final class AnnouncementEditorScreen extends Screen {
         if (button == 0 && mouseX >= bodyX && mouseX <= bodyX + bodyWidth
                 && mouseY >= bodyY && mouseY <= bodyY + bodyHeight) {
             bodyFocused = true;
+            setFocused(null);
             List<VisualLine> lines = visualLines();
             int row = firstVisibleLine + Math.max(0, (int)(mouseY - bodyY - 4) / 12);
             row = Math.max(0, Math.min(row, lines.size() - 1));

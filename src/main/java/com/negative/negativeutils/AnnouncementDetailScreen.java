@@ -34,7 +34,6 @@ public final class AnnouncementDetailScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
-        NegativeUtilsGuiStyle.renderFrame(graphics, width, height);
 
         int panelWidth = Math.min(700, width - 32);
         int left = (width - panelWidth) / 2;
@@ -42,8 +41,8 @@ public final class AnnouncementDetailScreen extends Screen {
         int innerLeft = left + 28;
         int innerWidth = panelWidth - 56;
 
-        graphics.fill(left, 24, right, height - 24, 0xE8141B24);
-        graphics.fill(left, 24, right, 26, 0xFF54D6FF);
+        graphics.fill(left, 24, right, height - 24, 0xE9000000);
+        graphics.fill(left, 24, right, 26, 0xFF777777);
         graphics.drawCenteredString(font, announcement.title(), width / 2, 39, 0xFFFFFFFF);
 
         summaryLines = font.split(Component.literal(announcement.summary()), innerWidth);
