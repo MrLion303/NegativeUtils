@@ -10,7 +10,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Aplica el empuje del campo de fuerza de EventOnPC en el servidor. */
+/** Mantiene el límite del campo de fuerza de EventOnPC en el servidor. */
 @Mod.EventBusSubscriber(
         modid = NegativeUtilsMod.MOD_ID,
         bus = Mod.EventBusSubscriber.Bus.FORGE
@@ -18,7 +18,9 @@ import net.minecraftforge.fml.common.Mod;
 public final class EventOnPcFieldEvents {
     private static final double FIELD_RADIUS = 2.0D;
     private static final double FIELD_RADIUS_SQR = FIELD_RADIUS * FIELD_RADIUS;
+    private static final double FIELD_BOUNDARY_PADDING = 0.03D;
     private static final double MAX_VERTICAL_DIFFERENCE = 2.5D;
+    private static final double MIN_OUTWARD_SPEED = 0.065D;
 
     private EventOnPcFieldEvents() {
     }
@@ -41,7 +43,9 @@ public final class EventOnPcFieldEvents {
         }
 
         for (ServerPlayer intruder : onlinePlayers) {
-            if (!intruder.isAlive() || intruder.isSpectator() || protectedIds.contains(intruder.getUUID())) {
+            if (!intruder.isAlive() || intruder.isSpectator()
+                    || intruder.isPassenger()
+                    || protectedIds.contains(intruder.getUUID())) {
                 continue;
             }
 
@@ -98,20 +102,34 @@ public final class EventOnPcFieldEvents {
         double directionX = dx / distance;
         double directionZ = dz / distance;
 
-        // Elimina únicamente la velocidad radial que llevaría al jugador hacia el protegido.
+        /*
+         * El servidor corrige la posición si el jugador ya cruzó el límite.
+         * Se deja un pequeño margen para evitar que quede justo en el borde
+         * y vuelva a entrar por redondeos o movimiento del cliente.
+         */
+        double correctedDistance = FIELD_RADIUS + FIELD_BOUNDARY_PADDING;
+        double correctedX = protectedPlayer.getX() + directionX * correctedDistance;
+        double correctedZ = protectedPlayer.getZ() + directionZ * correctedDistance;
+
+        intruder.connection.teleport(
+                correctedX,
+                intruder.getY(),
+                correctedZ,
+                intruder.getYRot(),
+                intruder.getXRot()
+        );
+
+        // Conserva el movimiento lateral y vertical, pero elimina la entrada
+        // hacia el jugador protegido y aplica un retroceso pequeño y perceptible.
         Vec3 velocity = intruder.getDeltaMovement();
-        double inwardSpeed = velocity.x * directionX + velocity.z * directionZ;
-        if (inwardSpeed < 0.0D) {
+        double radialSpeed = velocity.x * directionX + velocity.z * directionZ;
+        if (radialSpeed < MIN_OUTWARD_SPEED) {
+            double correction = MIN_OUTWARD_SPEED - radialSpeed;
             intruder.setDeltaMovement(
-                    velocity.x - directionX * inwardSpeed,
+                    velocity.x + directionX * correction,
                     velocity.y,
-                    velocity.z - directionZ * inwardSpeed
+                    velocity.z + directionZ * correction
             );
         }
-
-        // El empuje aumenta ligeramente cuanto más se interna en el campo.
-        double proximity = 1.0D - Math.min(distance / FIELD_RADIUS, 1.0D);
-        double impulse = 0.025D + proximity * 0.025D;
-        intruder.push(directionX * impulse, 0.0D, directionZ * impulse);
     }
 }
