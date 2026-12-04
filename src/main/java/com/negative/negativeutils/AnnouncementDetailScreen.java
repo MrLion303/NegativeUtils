@@ -101,6 +101,22 @@ public final class AnnouncementDetailScreen extends Screen {
     }
 
     @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        float responsiveScale = responsiveScale();
+        mouseX = ResponsiveGui.mouseX(mouseX, width, responsiveScale);
+        mouseY = ResponsiveGui.mouseY(mouseY, height, responsiveScale);
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        float responsiveScale = responsiveScale();
+        mouseX = ResponsiveGui.mouseX(mouseX, width, responsiveScale);
+        mouseY = ResponsiveGui.mouseY(mouseY, height, responsiveScale);
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         float responsiveScale = ResponsiveGui.scale(width, height, 900, 540);
         mouseX = ResponsiveGui.mouseX(mouseX, width, responsiveScale);
