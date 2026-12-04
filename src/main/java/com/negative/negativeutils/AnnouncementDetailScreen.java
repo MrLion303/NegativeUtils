@@ -35,7 +35,7 @@ public final class AnnouncementDetailScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
         float responsiveScale = ResponsiveGui.scale(width, height, 900, 540);
-        ResponsiveGui.begin(graphics, width, height, responsiveScale);
+        ResponsiveGui.begin(graphics, width, height, responsiveScale, 540);
 
         int panelWidth = Math.min(700, width - 32);
         int left = (width - panelWidth) / 2;
@@ -43,7 +43,7 @@ public final class AnnouncementDetailScreen extends Screen {
         int innerLeft = left + 28;
         int innerWidth = panelWidth - 56;
 
-        graphics.fill(left, 24, right, height - 24, 0xE9000000);
+        graphics.fill(left, 24, right, 540 - 24, 0xE9000000);
         graphics.fill(left, 24, right, 26, 0xFF777777);
         graphics.drawCenteredString(font, announcement.title(), width / 2, 39, 0xFFFFFFFF);
 
@@ -57,7 +57,7 @@ public final class AnnouncementDetailScreen extends Screen {
         int dividerY = summaryY + Math.max(1, summaryLines.size()) * 11 + 7;
         graphics.fill(left + 18, dividerY, right - 18, dividerY + 1, 0x6654D6FF);
         contentTop = dividerY + 12;
-        contentBottom = height - 56;
+        contentBottom = 540 - 56;
         bodyLines = font.split(Component.literal(announcement.body()), innerWidth);
 
         int visibleLines = Math.max(1, (contentBottom - contentTop) / 12);
@@ -81,7 +81,9 @@ public final class AnnouncementDetailScreen extends Screen {
             graphics.fill(right - 11, barY, right - 8, barY + barHeight, 0xFF54D6FF);
         }
 
-        super.render(graphics, mouseX, mouseY, partialTick);
+        int logicalMouseX = (int)ResponsiveGui.mouseX(mouseX, width, responsiveScale);
+        int logicalMouseY = (int)ResponsiveGui.mouseY(mouseY, height, responsiveScale, 540);
+        super.render(graphics, logicalMouseX, logicalMouseY, partialTick);
         ResponsiveGui.end(graphics);
     }
 
@@ -89,7 +91,7 @@ public final class AnnouncementDetailScreen extends Screen {
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         float responsiveScale = ResponsiveGui.scale(width, height, 900, 540);
         mouseX = ResponsiveGui.mouseX(mouseX, width, responsiveScale);
-        mouseY = ResponsiveGui.mouseY(mouseY, height, responsiveScale);
+        mouseY = ResponsiveGui.mouseY(mouseY, height, responsiveScale, 540);
         scroll -= (int)Math.signum(delta) * 3;
         return true;
     }

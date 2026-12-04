@@ -60,7 +60,7 @@ public final class AnnouncementEditorScreen extends Screen {
         bodyX = left + 24;
         bodyY = 194;
         bodyWidth = fieldWidth;
-        bodyHeight = Math.max(90, height - bodyY - 78);
+        bodyHeight = Math.max(90, 600 - bodyY - 78);
 
         addRenderableWidget(Button.builder(Component.literal("Volver"),
                 button -> Minecraft.getInstance().setScreen(new AnnouncementListScreen(true)))
@@ -68,14 +68,14 @@ public final class AnnouncementEditorScreen extends Screen {
 
         addRenderableWidget(Button.builder(Component.literal("Guardar"),
                 button -> saveAnnouncement())
-                .bounds(left + panelWidth - 116, height - 48, 94, 24).build());
+                .bounds(left + panelWidth - 116, 600 - 48, 94, 24).build());
 
         if (original != null) {
             addRenderableWidget(Button.builder(Component.literal("Eliminar"),
                     button -> {
                         AnnouncementNetwork.delete(original.id());
                         Minecraft.getInstance().setScreen(new AnnouncementListScreen(true));
-                    }).bounds(left + 12, height - 48, 94, 24).build());
+                    }).bounds(left + 12, 600 - 48, 94, 24).build());
         }
     }
 
@@ -196,11 +196,11 @@ public final class AnnouncementEditorScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
         float responsiveScale = ResponsiveGui.scale(width, height, 960, 600);
-        ResponsiveGui.begin(graphics, width, height, responsiveScale);
+        ResponsiveGui.begin(graphics, width, height, responsiveScale, 600);
 
         int panelWidth = Math.min(760, width - 28);
         int left = (width - panelWidth) / 2;
-        graphics.fill(left, 24, left + panelWidth, height - 24, 0xE9000000);
+        graphics.fill(left, 24, left + panelWidth, 600 - 24, 0xE9000000);
         graphics.fill(left, 24, left + panelWidth, 26, 0xFF777777);
 
         graphics.drawCenteredString(font, original == null ? "Crear anuncio" : "Editar anuncio",
@@ -264,12 +264,17 @@ public final class AnnouncementEditorScreen extends Screen {
             graphics.fill(trackX, thumbY, trackX + 3, thumbY + thumbHeight, 0xFF54D6FF);
         }
 
-        super.render(graphics, mouseX, mouseY, partialTick);
+        int logicalMouseX = (int)ResponsiveGui.mouseX(mouseX, width, responsiveScale);
+        int logicalMouseY = (int)ResponsiveGui.mouseY(mouseY, height, responsiveScale, 600);
+        super.render(graphics, logicalMouseX, logicalMouseY, partialTick);
         ResponsiveGui.end(graphics);
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        float responsiveScale = ResponsiveGui.scale(width, height, 960, 600);
+        mouseX = ResponsiveGui.mouseX(mouseX, width, responsiveScale);
+        mouseY = ResponsiveGui.mouseY(mouseY, height, responsiveScale, 600);
         if (button == 0 && mouseX >= bodyX && mouseX <= bodyX + bodyWidth
                 && mouseY >= bodyY && mouseY <= bodyY + bodyHeight) {
             bodyFocused = true;
@@ -290,6 +295,11 @@ public final class AnnouncementEditorScreen extends Screen {
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        float responsiveScale = ResponsiveGui.scale(width, height, 960, 600);
+        mouseX = ResponsiveGui.mouseX(mouseX, width, responsiveScale);
+        mouseY = ResponsiveGui.mouseY(mouseY, height, responsiveScale, 600);
+        dragX /= responsiveScale;
+        dragY /= responsiveScale;
         if (draggingBody && button == 0) {
             List<VisualLine> lines = visualLines();
             int row = firstVisibleLine + Math.max(0, (int)(mouseY - bodyY - 4) / 12);
@@ -303,6 +313,9 @@ public final class AnnouncementEditorScreen extends Screen {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        float responsiveScale = ResponsiveGui.scale(width, height, 960, 600);
+        mouseX = ResponsiveGui.mouseX(mouseX, width, responsiveScale);
+        mouseY = ResponsiveGui.mouseY(mouseY, height, responsiveScale, 600);
         if (button == 0) draggingBody = false;
         return super.mouseReleased(mouseX, mouseY, button);
     }
@@ -311,7 +324,7 @@ public final class AnnouncementEditorScreen extends Screen {
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         float responsiveScale = ResponsiveGui.scale(width, height, 960, 600);
         mouseX = ResponsiveGui.mouseX(mouseX, width, responsiveScale);
-        mouseY = ResponsiveGui.mouseY(mouseY, height, responsiveScale);
+        mouseY = ResponsiveGui.mouseY(mouseY, height, responsiveScale, 600);
         if (mouseX >= bodyX && mouseX <= bodyX + bodyWidth
                 && mouseY >= bodyY && mouseY <= bodyY + bodyHeight) {
             int visibleRows = Math.max(1, (bodyHeight - 16) / 12);
