@@ -22,10 +22,22 @@ public final class AnnouncementDetailScreen extends Screen {
         this.announcement = announcement;
     }
 
+    private float responsiveScale() {
+        return ResponsiveGui.scale(width, height, 900, 540);
+    }
+
+    private int guiWidth() {
+        return ResponsiveGui.logicalWidth(width, height, responsiveScale());
+    }
+
+    private int guiHeight() {
+        return ResponsiveGui.logicalHeight(width, height, responsiveScale());
+    }
+
     @Override
     protected void init() {
-        int panelWidth = Math.min(700, width - 32);
-        int left = (width - panelWidth) / 2;
+        int panelWidth = Math.min(700, guiWidth() - 32);
+        int left = (guiWidth() - panelWidth) / 2;
         addRenderableWidget(Button.builder(Component.literal("Volver"),
                 button -> Minecraft.getInstance().setScreen(new AnnouncementListScreen(false)))
                 .bounds(left + 12, 32, 76, 22).build());
@@ -34,18 +46,20 @@ public final class AnnouncementDetailScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
-        float responsiveScale = ResponsiveGui.scale(width, height, 900, 540);
-        ResponsiveGui.begin(graphics, width, height, responsiveScale, 540);
+        float responsiveScale = responsiveScale();
+        int logicalMouseX = (int) ResponsiveGui.mouseX(mouseX, width, responsiveScale);
+        int logicalMouseY = (int) ResponsiveGui.mouseY(mouseY, height, responsiveScale);
+        ResponsiveGui.begin(graphics, width, height, responsiveScale);
 
-        int panelWidth = Math.min(700, width - 32);
-        int left = (width - panelWidth) / 2;
+        int panelWidth = Math.min(700, guiWidth() - 32);
+        int left = (guiWidth() - panelWidth) / 2;
         int right = left + panelWidth;
         int innerLeft = left + 28;
         int innerWidth = panelWidth - 56;
 
-        graphics.fill(left, 24, right, 540 - 24, 0xE9000000);
+        graphics.fill(left, 24, right, guiHeight() - 24, 0xE9000000);
         graphics.fill(left, 24, right, 26, 0xFF777777);
-        graphics.drawCenteredString(font, announcement.title(), width / 2, 39, 0xFFFFFFFF);
+        graphics.drawCenteredString(font, announcement.title(), guiWidth() / 2, 39, 0xFFFFFFFF);
 
         summaryLines = font.split(Component.literal(announcement.summary()), innerWidth);
         int summaryY = 61;
@@ -57,7 +71,7 @@ public final class AnnouncementDetailScreen extends Screen {
         int dividerY = summaryY + Math.max(1, summaryLines.size()) * 11 + 7;
         graphics.fill(left + 18, dividerY, right - 18, dividerY + 1, 0x6654D6FF);
         contentTop = dividerY + 12;
-        contentBottom = 540 - 56;
+        contentBottom = guiHeight() - 56;
         bodyLines = font.split(Component.literal(announcement.body()), innerWidth);
 
         int visibleLines = Math.max(1, (contentBottom - contentTop) / 12);
@@ -81,8 +95,6 @@ public final class AnnouncementDetailScreen extends Screen {
             graphics.fill(right - 11, barY, right - 8, barY + barHeight, 0xFF54D6FF);
         }
 
-        int logicalMouseX = (int)ResponsiveGui.mouseX(mouseX, width, responsiveScale);
-        int logicalMouseY = (int)ResponsiveGui.mouseY(mouseY, height, responsiveScale, 540);
         super.render(graphics, logicalMouseX, logicalMouseY, partialTick);
         ResponsiveGui.end(graphics);
     }
@@ -91,7 +103,7 @@ public final class AnnouncementDetailScreen extends Screen {
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         float responsiveScale = ResponsiveGui.scale(width, height, 900, 540);
         mouseX = ResponsiveGui.mouseX(mouseX, width, responsiveScale);
-        mouseY = ResponsiveGui.mouseY(mouseY, height, responsiveScale, 540);
+        mouseY = ResponsiveGui.mouseY(mouseY, height, responsiveScale);
         scroll -= (int)Math.signum(delta) * 3;
         return true;
     }

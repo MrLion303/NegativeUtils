@@ -30,10 +30,22 @@ public final class AnnouncementListScreen extends Screen {
         this.admin = admin;
     }
 
+    private float responsiveScale() {
+        return ResponsiveGui.scale(width, height, 900, 540);
+    }
+
+    private int guiWidth() {
+        return ResponsiveGui.logicalWidth(width, height, responsiveScale());
+    }
+
+    private int guiHeight() {
+        return ResponsiveGui.logicalHeight(width, height, responsiveScale());
+    }
+
     @Override
     protected void init() {
-        panelWidth = Math.min(720, width - 36);
-        panelLeft = (width - panelWidth) / 2;
+        panelWidth = Math.min(720, guiWidth() - 36);
+        panelLeft = (guiWidth() - panelWidth) / 2;
         if (admin) {
             addRenderableWidget(Button.builder(Component.literal("Crear"),
                     button -> Minecraft.getInstance().setScreen(new AnnouncementEditorScreen(null)))
@@ -56,16 +68,18 @@ public final class AnnouncementListScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
-        float responsiveScale = ResponsiveGui.scale(width, height, 900, 540);
-        ResponsiveGui.begin(graphics, width, height, responsiveScale, 540);
-        panelWidth = Math.min(720, width - 36);
-        panelLeft = (width - panelWidth) / 2;
+        float responsiveScale = responsiveScale();
+        int logicalMouseX = (int) ResponsiveGui.mouseX(mouseX, width, responsiveScale);
+        int logicalMouseY = (int) ResponsiveGui.mouseY(mouseY, height, responsiveScale);
+        ResponsiveGui.begin(graphics, width, height, responsiveScale);
+        panelWidth = Math.min(720, guiWidth() - 36);
+        panelLeft = (guiWidth() - panelWidth) / 2;
         int panelTop = 30;
 
-        graphics.fill(panelLeft, panelTop, panelLeft + panelWidth, 540 - 24, 0xB9000000);
+        graphics.fill(panelLeft, panelTop, panelLeft + panelWidth, guiHeight() - 24, 0xB9000000);
         graphics.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + 2, 0xFF777777);
         graphics.drawCenteredString(font, admin ? "Administrar anuncios" : "Anuncios",
-                width / 2, 12, 0xFFFFFFFF);
+                guiWidth() / 2, 12, 0xFFFFFFFF);
 
         int tabX = panelLeft + 12;
         drawTab(graphics, tabX, 47, 116, "All", 0);
@@ -73,7 +87,7 @@ public final class AnnouncementListScreen extends Screen {
         drawTab(graphics, tabX + 273, 47, 132, "Leídos", 2);
 
         listTop = 82;
-        listBottom = 540 - 38;
+        listBottom = guiHeight() - 38;
         cardLeft = panelLeft + 12;
         cardWidth = panelWidth - 24;
 
@@ -88,7 +102,7 @@ public final class AnnouncementListScreen extends Screen {
             String empty = AnnouncementClientData.getAnnouncements().isEmpty()
                 ? "Todavía no hay anuncios."
                 : filter == 1 ? "Ya has leído todos los anuncios." : "Todavía no has leído anuncios.";
-            graphics.drawCenteredString(font, empty, width / 2, listTop + 24, 0xFFB8B8B8);
+            graphics.drawCenteredString(font, empty, guiWidth() / 2, listTop + 24, 0xFFB8B8B8);
         } else {
             for (int i = 0; i < announcements.size(); i++) {
                 int y = listTop + i * (CARD_HEIGHT + CARD_GAP) - (int)scroll;
@@ -105,8 +119,6 @@ public final class AnnouncementListScreen extends Screen {
             graphics.fill(panelLeft + panelWidth - 5, barY, panelLeft + panelWidth - 2, barY + barHeight, 0xFFB8B8B8);
         }
 
-        int logicalMouseX = (int)ResponsiveGui.mouseX(mouseX, width, responsiveScale);
-        int logicalMouseY = (int)ResponsiveGui.mouseY(mouseY, height, responsiveScale, 540);
         super.render(graphics, logicalMouseX, logicalMouseY, partialTick);
         ResponsiveGui.end(graphics);
     }
@@ -143,9 +155,9 @@ public final class AnnouncementListScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        float responsiveScale = ResponsiveGui.scale(width, height, 900, 540);
+        float responsiveScale = responsiveScale();
         mouseX = ResponsiveGui.mouseX(mouseX, width, responsiveScale);
-        mouseY = ResponsiveGui.mouseY(mouseY, height, responsiveScale, 540);
+        mouseY = ResponsiveGui.mouseY(mouseY, height, responsiveScale);
         if (button == 0) {
             int tabY = 47;
             int tabX = panelLeft + 12;
@@ -188,7 +200,7 @@ public final class AnnouncementListScreen extends Screen {
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         float responsiveScale = ResponsiveGui.scale(width, height, 900, 540);
         mouseX = ResponsiveGui.mouseX(mouseX, width, responsiveScale);
-        mouseY = ResponsiveGui.mouseY(mouseY, height, responsiveScale, 540);
+        mouseY = ResponsiveGui.mouseY(mouseY, height, responsiveScale);
         scroll -= delta * 28;
         return true;
     }
