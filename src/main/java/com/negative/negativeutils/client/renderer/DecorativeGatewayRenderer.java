@@ -69,9 +69,6 @@ public final class DecorativeGatewayRenderer implements BlockEntityRenderer<Deco
                                float x, float y, float z, int packedLight) {
         vertices.vertex(pose.pose(), x, y, z)
                 .color(255, 255, 255, 255)
-                .uv(x, z)
-                .overlayCoords(0)
-                .uv2(packedLight)
                 .endVertex();
     }
 }
