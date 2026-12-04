@@ -78,7 +78,8 @@ public final class AnnouncementDetailScreen extends Screen {
         int maxScroll = Math.max(0, bodyLines.size() - visibleLines);
         scroll = Math.max(0, Math.min(scroll, maxScroll));
 
-        graphics.enableScissor(left + 18, contentTop, right - 18, Math.max(contentTop + 1, contentBottom));
+        ResponsiveGui.enableScissor(graphics, left + 18, contentTop, right - 18,
+                Math.max(contentTop + 1, contentBottom), width, height, responsiveScale);
         for (int i = 0; i < visibleLines && i + scroll < bodyLines.size(); i++) {
             graphics.drawString(font, bodyLines.get(i + scroll), innerLeft,
                     contentTop + i * 12, 0xFFE5EAF0, false);

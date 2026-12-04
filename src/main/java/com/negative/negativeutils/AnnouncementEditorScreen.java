@@ -235,7 +235,8 @@ public final class AnnouncementEditorScreen extends Screen {
 
         int selectionStart = Math.min(cursor, selectionAnchor);
         int selectionEnd = Math.max(cursor, selectionAnchor);
-        graphics.enableScissor(bodyX + 4, bodyY + 4, bodyX + bodyWidth - 4, bodyY + bodyHeight - 4);
+        ResponsiveGui.enableScissor(graphics, bodyX + 4, bodyY + 4, bodyX + bodyWidth - 4,
+                bodyY + bodyHeight - 4, width, height, responsiveScale);
 
         for (int row = 0; row < visibleRows && firstVisibleLine + row < lines.size(); row++) {
             VisualLine line = lines.get(firstVisibleLine + row);

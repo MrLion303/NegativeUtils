@@ -34,6 +34,29 @@ public final class ResponsiveGui {
         graphics.pose().translate(-logicalWidth / 2.0D, -logicalHeight / 2.0D, 0.0D);
     }
 
+    /** Convierte los rectángulos de recorte: GuiGraphics no transforma el scissor con PoseStack. */
+    public static void enableScissor(
+            GuiGraphics graphics,
+            int left, int top, int right, int bottom,
+            int screenWidth, int screenHeight, float scale
+    ) {
+        int logicalWidth = logicalWidth(screenWidth, screenHeight, scale);
+        int logicalHeight = logicalHeight(screenWidth, screenHeight, scale);
+        double physicalLeft = screenWidth / 2.0D + scale * (left - logicalWidth / 2.0D);
+        double physicalTop = screenHeight / 2.0D + scale * (top - logicalHeight / 2.0D);
+        double physicalRight = screenWidth / 2.0D + scale * (right - logicalWidth / 2.0D);
+        double physicalBottom = screenHeight / 2.0D + scale * (bottom - logicalHeight / 2.0D);
+        int clippedLeft = Math.max(0, (int) Math.floor(physicalLeft));
+        int clippedTop = Math.max(0, (int) Math.floor(physicalTop));
+        int clippedRight = Math.min(screenWidth, (int) Math.ceil(physicalRight));
+        int clippedBottom = Math.min(screenHeight, (int) Math.ceil(physicalBottom));
+        if (clippedRight > clippedLeft && clippedBottom > clippedTop) {
+            graphics.enableScissor(clippedLeft, clippedTop, clippedRight, clippedBottom);
+        } else {
+            graphics.enableScissor(0, 0, 0, 0);
+        }
+    }
+
     public static void end(GuiGraphics graphics) {
         graphics.pose().popPose();
     }

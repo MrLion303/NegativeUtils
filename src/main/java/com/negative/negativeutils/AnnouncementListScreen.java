@@ -97,7 +97,8 @@ public final class AnnouncementListScreen extends Screen {
         double maxScroll = Math.max(0, contentHeight - viewHeight);
         scroll = Math.max(0, Math.min(scroll, maxScroll));
 
-        graphics.enableScissor(panelLeft + 6, listTop, panelLeft + panelWidth - 6, listBottom);
+        ResponsiveGui.enableScissor(graphics, panelLeft + 6, listTop, panelLeft + panelWidth - 6, listBottom,
+                width, height, responsiveScale);
         if (announcements.isEmpty()) {
             String empty = AnnouncementClientData.getAnnouncements().isEmpty()
                 ? "Todavía no hay anuncios."
