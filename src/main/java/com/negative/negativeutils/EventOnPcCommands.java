@@ -6,6 +6,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import com.mojang.brigadier.Command;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
@@ -28,22 +29,81 @@ public final class EventOnPcCommands {
 
     @SubscribeEvent
     public static void registerCommands(RegisterCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("negativeutils")
-                .requires(source -> source.hasPermission(2))
-                .then(Commands.literal("eventonpc")
-                        .then(Commands.argument("jugadores", EntityArgument.players())
-                                .executes(context -> addPlayers(
-                                        context,
-                                        EntityArgument.getPlayers(context, "jugadores")
-                                )))
-                        .then(Commands.literal("lista")
-                                .executes(EventOnPcCommands::listPlayers))
-                        .then(Commands.literal("quitar")
+        event.getDispatcher().register(
+                Commands.literal("negativeutils")
+                        .requires(source -> source.hasPermission(2))
+                        .then(Commands.literal("eventonpc")
                                 .then(Commands.argument("jugadores", EntityArgument.players())
-                                        .executes(context -> removePlayers(
+                                        .executes(context -> addPlayers(
                                                 context,
                                                 EntityArgument.getPlayers(context, "jugadores")
-                                        ))))));
+                                        )))
+                                .then(Commands.literal("lista")
+                                        .executes(EventOnPcCommands::listPlayers))
+                                .then(Commands.literal("quitar")
+                                        .then(Commands.argument("jugadores", EntityArgument.players())
+                                                .executes(context -> removePlayers(
+                                                        context,
+                                                        EntityArgument.getPlayers(context, "jugadores")
+                                                ))))
+                                .then(Commands.literal("radio")
+                                        .executes(EventOnPcCommands::showRadius)
+                                        .then(Commands.argument(
+                                                        "bloques",
+                                                        DoubleArgumentType.doubleArg(
+                                                                EventOnPcSavedData.MIN_FIELD_RADIUS,
+                                                                EventOnPcSavedData.MAX_FIELD_RADIUS
+                                                        )
+                                                )
+                                                .executes(context -> setRadius(
+                                                        context,
+                                                        DoubleArgumentType.getDouble(context, "bloques")
+                                                )))
+                                        .then(Commands.literal("predeterminado")
+                                                .executes(EventOnPcCommands::resetRadius)))
+                        )
+        );
+    }
+
+    private static int showRadius(CommandContext<CommandSourceStack> context) {
+        EventOnPcSavedData data = EventOnPcSavedData.get(context.getSource().getServer());
+        String radius = formatRadius(data.getFieldRadius());
+        context.getSource().sendSuccess(
+                () -> Component.literal("Radio actual del campo de fuerza: " + radius + " bloques."),
+                false
+        );
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int setRadius(
+            CommandContext<CommandSourceStack> context,
+            double radius
+    ) {
+        EventOnPcSavedData data = EventOnPcSavedData.get(context.getSource().getServer());
+        data.setFieldRadius(radius);
+        String formattedRadius = formatRadius(data.getFieldRadius());
+        context.getSource().sendSuccess(
+                () -> Component.literal("Radio del campo de fuerza establecido en "
+                        + formattedRadius + " bloques."),
+                true
+        );
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int resetRadius(CommandContext<CommandSourceStack> context) {
+        EventOnPcSavedData data = EventOnPcSavedData.get(context.getSource().getServer());
+        data.resetFieldRadius();
+        String formattedRadius = formatRadius(data.getFieldRadius());
+        context.getSource().sendSuccess(
+                () -> Component.literal("Radio del campo de fuerza restablecido a "
+                        + formattedRadius + " bloques."),
+                true
+        );
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static String formatRadius(double radius) {
+        return String.format(java.util.Locale.ROOT, "%.2f", radius);
     }
 
     private static int addPlayers(

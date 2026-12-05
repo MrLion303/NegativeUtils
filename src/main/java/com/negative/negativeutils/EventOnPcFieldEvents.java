@@ -16,8 +16,6 @@ import net.minecraftforge.fml.common.Mod;
         bus = Mod.EventBusSubscriber.Bus.FORGE
 )
 public final class EventOnPcFieldEvents {
-    private static final double FIELD_RADIUS = 2.0D;
-    private static final double FIELD_RADIUS_SQR = FIELD_RADIUS * FIELD_RADIUS;
     private static final double FIELD_BOUNDARY_PADDING = 0.03D;
     private static final double MAX_VERTICAL_DIFFERENCE = 2.5D;
     private static final double MIN_OUTWARD_SPEED = 0.065D;
@@ -42,6 +40,9 @@ public final class EventOnPcFieldEvents {
             return;
         }
 
+        double fieldRadius = data.getFieldRadius();
+        double fieldRadiusSqr = fieldRadius * fieldRadius;
+
         for (ServerPlayer intruder : onlinePlayers) {
             if (!intruder.isAlive() || intruder.isSpectator()
                     || intruder.isPassenger()
@@ -50,7 +51,7 @@ public final class EventOnPcFieldEvents {
             }
 
             ServerPlayer nearestProtected = null;
-            double nearestDistanceSqr = FIELD_RADIUS_SQR;
+            double nearestDistanceSqr = fieldRadiusSqr;
 
             for (ServerPlayer protectedPlayer : onlinePlayers) {
                 if (!protectedIds.contains(protectedPlayer.getUUID())
@@ -76,7 +77,7 @@ public final class EventOnPcFieldEvents {
             }
 
             if (nearestProtected != null) {
-                repel(intruder, nearestProtected, nearestDistanceSqr);
+                repel(intruder, nearestProtected, nearestDistanceSqr, fieldRadius);
             }
         }
     }
@@ -84,7 +85,8 @@ public final class EventOnPcFieldEvents {
     private static void repel(
             ServerPlayer intruder,
             ServerPlayer protectedPlayer,
-            double distanceSqr
+            double distanceSqr,
+            double fieldRadius
     ) {
         double dx = intruder.getX() - protectedPlayer.getX();
         double dz = intruder.getZ() - protectedPlayer.getZ();
@@ -107,7 +109,7 @@ public final class EventOnPcFieldEvents {
          * Se deja un pequeño margen para evitar que quede justo en el borde
          * y vuelva a entrar por redondeos o movimiento del cliente.
          */
-        double correctedDistance = FIELD_RADIUS + FIELD_BOUNDARY_PADDING;
+        double correctedDistance = fieldRadius + FIELD_BOUNDARY_PADDING;
         double correctedX = protectedPlayer.getX() + directionX * correctedDistance;
         double correctedZ = protectedPlayer.getZ() + directionZ * correctedDistance;
 

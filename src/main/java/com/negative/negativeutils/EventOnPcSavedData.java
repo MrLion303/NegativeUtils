@@ -18,8 +18,14 @@ import net.minecraft.world.level.saveddata.SavedData;
 public final class EventOnPcSavedData extends SavedData {
     private static final String DATA_NAME = "negativeutils_eventonpc";
     private static final String PLAYERS_TAG = "Players";
+    private static final String FIELD_RADIUS_TAG = "FieldRadius";
+
+    public static final double DEFAULT_FIELD_RADIUS = 2.0D;
+    public static final double MIN_FIELD_RADIUS = 0.1D;
+    public static final double MAX_FIELD_RADIUS = 64.0D;
 
     private final Map<UUID, String> protectedPlayers = new HashMap<>();
+    private double fieldRadius = DEFAULT_FIELD_RADIUS;
 
     public static EventOnPcSavedData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(
@@ -31,6 +37,15 @@ public final class EventOnPcSavedData extends SavedData {
 
     public static EventOnPcSavedData load(CompoundTag tag) {
         EventOnPcSavedData data = new EventOnPcSavedData();
+        if (tag.contains(FIELD_RADIUS_TAG, Tag.TAG_DOUBLE)) {
+            double savedRadius = tag.getDouble(FIELD_RADIUS_TAG);
+            if (Double.isFinite(savedRadius)
+                    && savedRadius >= MIN_FIELD_RADIUS
+                    && savedRadius <= MAX_FIELD_RADIUS) {
+                data.fieldRadius = savedRadius;
+            }
+        }
+
         ListTag players = tag.getList(PLAYERS_TAG, Tag.TAG_COMPOUND);
 
         for (int i = 0; i < players.size(); i++) {
@@ -62,6 +77,7 @@ public final class EventOnPcSavedData extends SavedData {
         }
 
         tag.put(PLAYERS_TAG, players);
+        tag.putDouble(FIELD_RADIUS_TAG, fieldRadius);
         return tag;
     }
 
@@ -84,6 +100,28 @@ public final class EventOnPcSavedData extends SavedData {
             setDirty();
         }
         return removed;
+    }
+
+    public double getFieldRadius() {
+        return fieldRadius;
+    }
+
+    public void setFieldRadius(double radius) {
+        if (!Double.isFinite(radius)
+                || radius < MIN_FIELD_RADIUS
+                || radius > MAX_FIELD_RADIUS) {
+            throw new IllegalArgumentException("El radio debe estar entre "
+                    + MIN_FIELD_RADIUS + " y " + MAX_FIELD_RADIUS + " bloques.");
+        }
+
+        if (Double.compare(fieldRadius, radius) != 0) {
+            fieldRadius = radius;
+            setDirty();
+        }
+    }
+
+    public void resetFieldRadius() {
+        setFieldRadius(DEFAULT_FIELD_RADIUS);
     }
 
     public boolean contains(UUID playerId) {
