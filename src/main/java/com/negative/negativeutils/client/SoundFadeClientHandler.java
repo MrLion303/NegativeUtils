@@ -7,8 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.ToDoubleFunction;
 
-import com.negative.negativeutils.mixin.client.SoundEngineMixin;
-import com.mojang.blaze3d.audio.Channel;
 import net.minecraft.client.sounds.ChannelAccess;
 import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.client.resources.sounds.SoundInstance;
