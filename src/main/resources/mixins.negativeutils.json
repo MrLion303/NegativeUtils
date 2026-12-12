@@ -8,7 +8,8 @@
     "client.PackSelectionModelMixin",
     "client.PackSelectionEntryBaseMixin",
     "client.PackSelectionSelectedEntryMixin",
-    "client.TransferablePackEntryMixin"
+    "client.TransferablePackEntryMixin",
+    "client.SoundEngineMixin"
   ],
   "injectors": {
     "defaultRequire": 1

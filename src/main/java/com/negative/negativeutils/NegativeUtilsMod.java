@@ -25,6 +25,7 @@ public final class NegativeUtilsMod {
 
         TrailNetwork.register();
         VoicechatMuteStateNetwork.register();
+        SoundFadeNetwork.register();
         TimeDelayNetwork.register();
         WaypointNetwork.register();
         AnnouncementNetwork.register();

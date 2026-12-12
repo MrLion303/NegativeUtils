@@ -338,6 +338,31 @@ También puedes indicar uno o varios jugadores:
 
 La compatibilidad se ha orientado a **Xaero's Minimap 1.26.5.0 para Minecraft 1.20.1**.
 
+### Fade out de sonidos: `/stopsoundfade`
+
+Detiene sonidos con una atenuación lineal de **1 segundo**, en lugar de cortarlos inmediatamente como `/stopsound`. Requiere permisos de operador y admite selectores de jugadores.
+
+```text
+/stopsoundfade <jugadores>
+/stopsoundfade <jugadores> *
+/stopsoundfade <jugadores> <categoría>
+/stopsoundfade <jugadores> <categoría> <sonido>
+```
+
+Ejemplos:
+
+```text
+/stopsoundfade @a *
+/stopsoundfade @a ambient
+/stopsoundfade @a block
+/stopsoundfade @a * minecraft:music_disc.cat
+```
+
+- `*`: incluye todas las categorías de sonido.
+- Las categorías disponibles son las de Minecraft, como `ambient`, `block`, `hostile`, `music`, `player`, `record`, `voice` y `weather`.
+- El identificador de sonido es opcional y permite limitar el fade a un sonido concreto.
+- La duración es fija: **1 segundo**, sin configuración adicional.
+
 ### Emotes de Discord
 
 NegativeUtils incluye un sistema para utilizar emotes de Discord dentro del chat de Minecraft.
