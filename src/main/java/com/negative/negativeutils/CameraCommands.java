@@ -87,10 +87,8 @@ public final class CameraCommands {
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int show(CommandContext<CommandSourceStack> context)
-            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        ServerPlayer player = context.getSource().getPlayerOrException();
-        CameraSavedData.Camera camera = CameraSavedData.get(player.getServer()).getByCommandId(
+    private static int show(CommandContext<CommandSourceStack> context) {
+        CameraSavedData.Camera camera = CameraSavedData.get(context.getSource().getServer()).getByCommandId(
                 StringArgumentType.getString(context, "id"));
         if (camera == null) {
             context.getSource().sendFailure(Component.literal("No existe esa cámara."));
