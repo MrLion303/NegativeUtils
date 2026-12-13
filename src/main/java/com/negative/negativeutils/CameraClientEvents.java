@@ -134,7 +134,8 @@ public final class CameraClientEvents {
     @SubscribeEvent
     public static void onRenderHud(RenderGuiOverlayEvent.Post event) {
         if (event.getOverlay() != VanillaGuiOverlay.HOTBAR.type()) return;
-        if (CameraClientData.getActive() == null) return;
+        CameraClientData.Active camera = CameraClientData.getActive();
+        if (camera == null || camera.forceLook()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
 
