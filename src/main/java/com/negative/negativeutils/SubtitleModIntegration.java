@@ -4,6 +4,7 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.tree.CommandNode;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -98,7 +99,7 @@ public final class SubtitleModIntegration {
         }
     }
 
-    private static int sendSubtitle(CommandContext<CommandSourceStack> context) {
+    private static int sendSubtitle(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "players");
         int seconds = IntegerArgumentType.getInteger(context, "seconds");
         String message = StringArgumentType.getString(context, "message");
