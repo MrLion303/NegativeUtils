@@ -28,9 +28,10 @@ import java.util.Map;
 /**
  * Compatibilidad opcional con Subtitle Mod.
  *
- * Reemplaza el argumento de destinatarios de /subtitle por el selector
- * vanilla de Minecraft, para que filtros como @a[tag=hola] se resuelvan
- * correctamente en el servidor.
+ * Conserva el selector vanilla de /subtitle y corrige el envío de CatoAPI:
+ * ForgeNetworkPlatform.sendToAllPlayers ignora la lista recibida y usa
+ * PacketDistributor.ALL. Aquí enviamos el paquete por separado a cada jugador
+ * seleccionado mediante CatoNetwork.sendToPlayer.
  */
 @Mod.EventBusSubscriber(
         modid = NegativeUtilsMod.MOD_ID,
@@ -122,8 +123,12 @@ public final class SubtitleModIntegration {
     }
 
     /**
-     * Usa el paquete y el canal de red que Subtitle Mod ya registró.
-     * La reflexión mantiene Subtitle Mod como dependencia opcional de NegativeUtils.
+     * Usa el paquete registrado por Subtitle Mod, pero envía a cada destinatario
+     * mediante sendToPlayer. En esta versión de CatoAPI, sendToAllPlayers ignora
+     * el Iterable recibido y distribuye a PacketDistributor.ALL.
+     *
+     * La reflexión mantiene Subtitle Mod y CatoAPI como dependencias opcionales
+     * de NegativeUtils.
      */
     private static boolean sendSubtitlePacket(
             Collection<ServerPlayer> players,
@@ -149,12 +154,15 @@ public final class SubtitleModIntegration {
                     true,
                     classLoader
             );
-            Method sendToAllPlayers = networkClass.getMethod(
-                    "sendToAllPlayers",
-                    Iterable.class,
+            Method sendToPlayer = networkClass.getMethod(
+                    "sendToPlayer",
+                    ServerPlayer.class,
                     Object.class
             );
-            sendToAllPlayers.invoke(null, players, packet);
+
+            for (ServerPlayer player : players) {
+                sendToPlayer.invoke(null, player, packet);
+            }
             return true;
         } catch (ReflectiveOperationException | LinkageError exception) {
             LOGGER.error("No se pudo enviar un subtítulo mediante Subtitle Mod.", exception);
