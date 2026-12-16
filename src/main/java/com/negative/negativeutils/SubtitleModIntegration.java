@@ -4,6 +4,7 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.tree.CommandNode;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -18,8 +19,10 @@ import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
 
 import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Collection;
+import java.util.Map;
 
 /**
  * Compatibilidad opcional con Subtitle Mod.
@@ -52,8 +55,10 @@ public final class SubtitleModIntegration {
         // Si Subtitle Mod ya registró el comando, quitamos su argumento
         // original antes de volver a registrar la misma ruta con EntityArgument.
         var existingCommand = event.getDispatcher().getRoot().getChild("subtitle");
-        if (existingCommand != null) {
-            existingCommand.removeCommand("players");
+        if (existingCommand != null
+                && existingCommand.getChild("players") != null
+                && !removeArgumentNode(existingCommand, "players")) {
+            return;
         }
 
         event.getDispatcher().register(
@@ -70,6 +75,27 @@ public final class SubtitleModIntegration {
                                         )
                         )
         );
+    }
+
+    /**
+     * Brigadier no expone una operación pública para retirar argumentos.
+     * Se elimina el nodo de sus índices internos antes de registrar el argumento vanilla.
+     */
+    private static boolean removeArgumentNode(CommandNode<?> parent, String name) {
+        try {
+            for (String fieldName : new String[]{"children", "arguments"}) {
+                Field field = CommandNode.class.getDeclaredField(fieldName);
+                field.setAccessible(true);
+                Object value = field.get(parent);
+                if (value instanceof Map<?, ?> nodes) {
+                    nodes.remove(name);
+                }
+            }
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException exception) {
+            LOGGER.error("No se pudo reemplazar el selector de /subtitle de Subtitle Mod.", exception);
+            return false;
+        }
     }
 
     private static int sendSubtitle(CommandContext<CommandSourceStack> context) {
